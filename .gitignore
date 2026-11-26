@@ -1,0 +1,32 @@
+﻿# KiCad internal version history (massive folder, never commit)
+.history/
+
+# Backup folders
+bak/
+*-backups/
+zzz/
+
+# Generated outputs (attach to GitHub Releases instead)
+bom/
+production/*.zip
+
+# Cache and autosave files
+fp-info-cache
+*_autosave*
+*.lck
+*.bak
+
+# Personal local settings (contains absolute paths)
+*.kicad_prl
+
+# Old firmware copy inside KiCad folder
+firmware/
+
+# Nested git repo inside Component_Lib
+Component_Lib/d1_mini_kicad-master/.git/
+Component_Lib/d1_mini_kicad-master/template/*.kicad_prl
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

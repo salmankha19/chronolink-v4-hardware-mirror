@@ -1,0 +1,38 @@
+For full component selection and sourcing details, see Reference.xlsx
+
+
+# 🔌 USB‑C Power Entry Stage
+
+This section documents the input protection and filtering circuit for the ChronoLink v3.0 board. It ensures safe and stable 5 V power delivery from a USB‑C source.
+
+## ⚙️ Components
+
+| Designator | Function                     | Type            | Notes                                      |
+|------------|------------------------------|------------------|---------------------------------------------|
+| D1         | TVS diode                    | D_TVS            | Protects against voltage spikes on VBUS_IN  |
+| F1         | PTC fuse (1.5 A hold)        | Resettable fuse  | Limits current; auto‑resets after fault     |
+| C6         | Bulk capacitor (470 µF, 16 V)| Electrolytic TH  | Stabilizes +5V_POST_FUSE; hand‑soldered     |
+| C7         | Decoupling (1 µF)            | Ceramic SMD      | Mid‑frequency noise filtering               |
+| C8         | Decoupling (100 nF)          | Ceramic SMD      | High‑frequency transient suppression        |
+
+## 🔧 Electrical Flow
+
+VBUS_IN → D1 → F1 → +5V_POST_FUSE → C6, C7, C8 → Load
+
+- D1 clamps voltage spikes to protect downstream components.
+- F1 limits current and protects against shorts or overcurrent.
+- C6 provides bulk energy storage and surge absorption.
+- C7/C8 handle decoupling across frequency ranges.
+
+## 🛠 Assembly Notes
+
+- C6 (C165573) is a THT part and excluded from CPL; hand‑solder after assembly.
+- C7/C8 are SMD and placed by JLCPCB during SMT assembly.
+- All capacitors rated ≥16 V for USB‑C 5 V rail margin.
+- Stitching vias added near C6’s GND pad for low impedance return path.
+
+## 📐 Layout Tips
+
+- Keep traces short and wide from F1 to C6.
+- Offset silkscreen text for C6 to avoid overlap with the can.
+- Place C7/C8 close to IC power pins for effective decoupling.

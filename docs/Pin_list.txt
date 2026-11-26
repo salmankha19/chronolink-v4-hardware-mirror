@@ -1,0 +1,36 @@
+# ============================================================
+# ChronoLink V4 — Default configuration
+# Pin values MUST match components/chronolink_hal/include/pdl_pins.h
+# ============================================================
+
+# ---------- I2C (sensors + DS3231M RTC) ----------
+CONFIG_BOARD_I2C_SDA=18
+CONFIG_BOARD_I2C_SCL=17
+CONFIG_PDL_PIN_I2C_SDA=18
+CONFIG_PDL_PIN_I2C_SCL=17
+CONFIG_PDL_I2C_FREQ_HZ=100000
+
+# ---------- TFT ST7796S (SPI2: SCK=4 MOSI=5 MISO=6) ----------
+CONFIG_BOARD_LCD_CS=7
+CONFIG_BOARD_LCD_DC=10
+CONFIG_BOARD_LCD_RST=16
+CONFIG_BOARD_LCD_BL=8
+
+# ---------- Audio I2S (MAX98357A) ----------
+CONFIG_BOARD_AUDIO_I2S_BCLK=47
+CONFIG_BOARD_AUDIO_I2S_WS=48
+CONFIG_BOARD_AUDIO_I2S_DOUT=21
+CONFIG_BOARD_AUDIO_SD_MODE=-1
+
+# ---------- Display backend: exactly one ----------
+CONFIG_CHRONOLINK_HAL_DISPLAY_BACKEND_ST7796S=y
+# CONFIG_CHRONOLINK_HAL_DISPLAY_BACKEND_NONE is not set
+# CONFIG_CHRONOLINK_USE_MOCK_DISPLAY is not set
+
+# ---------- Flash ----------
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# CONFIG_ESPTOOLPY_FLASHSIZE_2MB is not set
+
+# ---------- Suppress deprecation noise during I2C API migration ----------
+CONFIG_I2C_SUPPRESS_DEPRECATE_WARN=y
+CONFIG_I2C_SKIP_LEGACY_CONFLICT_CHECK=y
