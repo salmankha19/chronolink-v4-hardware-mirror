@@ -2811,9 +2811,9 @@
 		)
 		(uuid "4a5ca886-1038-4cc7-9617-397591e6cfce")
 	)
-	(text "NOTE:\nXXJP1 is Solder jumper, if need to use U6 (RTC DS3131) INT/SQW pin we could by soldering the jumperXX\nJP1 is Solder jumper, if need to use U7 (MAX98357A) SD_MODE pin, \n     just solder the jumper and removed R21 (0 Ohm) resistor, no need to cut the track"
+	(text "NOTE:\nKeep R21 unconnected mean don't populate this. \nWe just keep R21 if in future if we don't wanted to control SD_MODE form EPS we could disconneced\nSD_MODE pin and solder the R21 "
 		(exclude_from_sim no)
-		(at 168.148 154.686 0)
+		(at 179.324 159.004 0)
 		(effects
 			(font
 				(size 1.27 1.27)
