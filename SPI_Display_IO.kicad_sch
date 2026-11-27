@@ -8,6 +8,121 @@
 		(title "Display LCD and MAX7219 Header")
 	)
 	(lib_symbols
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Conn_01x14_Socket"
 			(pin_names
 				(offset 1.016)
@@ -1948,16 +2063,6 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 35.56) (xy 44.45 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "422f880b-0e88-40c5-9a4d-85e3e0a3ad9d")
-	)
-	(wire
-		(pts
 			(xy 64.77 93.98) (xy 72.39 93.98)
 		)
 		(stroke
@@ -2205,26 +2310,6 @@
 			(type default)
 		)
 		(uuid "a256c93a-5fbe-4288-8356-677c87a016af")
-	)
-	(wire
-		(pts
-			(xy 38.1 19.05) (xy 38.1 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a319cdb6-1633-45c5-bde0-44581c2e215a")
-	)
-	(wire
-		(pts
-			(xy 43.18 19.05) (xy 38.1 19.05)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a3b766bd-a8d8-4d28-89f1-5422187c547c")
 	)
 	(wire
 		(pts
@@ -2773,116 +2858,6 @@
 				(justify right)
 			)
 		)
-	)
-	(hierarchical_label "SPI_MOSI"
-		(shape input)
-		(at 60.96 22.86 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "0587c156-d279-4338-82e1-35c858b9eb7b")
-	)
-	(hierarchical_label "+5V_POST_FUSE"
-		(shape output)
-		(at 43.18 19.05 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2bbbf97f-c084-46c6-95d0-f7a7ced5e7ce")
-	)
-	(hierarchical_label "POWER_5V_J5"
-		(shape input)
-		(at 44.45 35.56 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "4443351a-c516-4ae8-ba8e-dabd4c2b9ba0")
-	)
-	(hierarchical_label "TFT_RST"
-		(shape input)
-		(at 43.18 26.67 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "51150de6-47cc-4967-81ee-bdefe53ef2b5")
-	)
-	(hierarchical_label "TFT_DC"
-		(shape input)
-		(at 43.18 30.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "5c044ee9-b890-4e69-b806-1f128163a38f")
-	)
-	(hierarchical_label "TFT_CS"
-		(shape input)
-		(at 43.18 22.86 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "9da0f53f-02b6-4e11-a5c6-871c543184b0")
-	)
-	(hierarchical_label "SD_CS"
-		(shape input)
-		(at 80.01 30.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ad441ff4-5acd-4baa-80c2-89fedd0b059e")
-	)
-	(hierarchical_label "SPI_MISO"
-		(shape output)
-		(at 60.96 30.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "dacaa0ce-e2d0-4812-a7a6-c4f7abe72ce5")
-	)
-	(hierarchical_label "SPI_SCK"
-		(shape input)
-		(at 60.96 26.67 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "deaacc6e-c4ec-46af-a918-bac2dbac8f6b")
-	)
-	(hierarchical_label "TFT_BL"
-		(shape input)
-		(at 80.01 26.67 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "f29e1e1f-d358-40c2-a4bf-d429c9660f05")
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x14_Socket")
@@ -3574,5 +3549,99 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 142.24 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "15568c66-ef0e-4ed0-bb51-0366dd400764")
+		(property "Reference" "#FLG04"
+			(at 142.24 79.375 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 142.24 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 142.24 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 142.24 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9af72727-7d6a-4ee3-a79a-1c26c7c7aa9b")
+		)
+		(instances
+			(project "WifiClockV4"
+				(path "6622447f-d0f8-46cb-bc0d-5c9ea56c9e65"
+					(reference "#FLG04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 142.24 87.63) (xy 142.24 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e3a55b44-ae07-4cfa-86d7-6343eedb203a")
+	)
+	(junction
+		(at 142.24 87.63)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ca87f9d4-5d56-47c4-8bb1-393202239e75")
 	)
 )
