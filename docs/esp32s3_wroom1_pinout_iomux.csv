@@ -1,0 +1,40 @@
+Pin,Pin Name / GPIO,Connected Net / Label,Series / Pull Component,Notes / Subsystem
+1,GND,GND,None,Ground
+2,3V3,3V3_MCU_VCC (+3V3),"C7 (10uF), C8 (100nF), C9 (100nF) to GND",Local Decoupling
+3,EN,EN,None,Chip Enable
+4,IO4,LCD_RS/DS,None,LCD Register/Data Select
+5,IO5,CTP_INT,None,Capacitive Touch Panel Interrupt
+6,IO6,RTC_INT,None,RTC Interrupt
+7,IO7,No Connect (NC),None,Unconnected (marked with X)
+8,IO15,No Connect (NC),None,Unconnected (marked with X)
+9,IO16,LCD_RST,R9 (10K pull-up to +3V3),Pull-up keeps display out of reset at boot
+10,IO17,I2C_SCL,R10 (4K7 pull-up to +3V3),Sensor+RTC
+11,IO18,I2C_SDA,R11 (4K7 pull-up to +3V3),Sensor+RTC
+12,IO8,LCD_LED,R22 (100R series),LCD Backlight
+13,USB_D- (IO19),USB_DN,None,USB D-
+14,USB_D+ (IO20),USB_DP,None,USB D+
+15,IO3,CTP_RST,None,Capacitive Touch Panel Reset
+16,IO46,No Connect (NC),None,Unconnected (marked with X)
+17,IO9,SD_CS,R8 (10K pull-up to +3V3),SD Card Chip Select
+18,IO10,LCD_CS,R7 (10K pull-up to +3V3),SPI2 IO MUX CS0
+19,IO11,SPI_MOSI,R5 (22R series),SPI2 IO MUX MOSI
+20,IO12,SPI_MISO,R6 (22R series),SPI2 IO MUX MISO
+21,IO13,SPI_SCK,R4 (22R series),SPI2 IO MUX SCLK
+22,IO14,No Connect (NC),None,Unconnected (marked with X)
+23,IO21,I2S_DOUT,None,Audio Amp MAX98357A
+24,IO47,I2S_BCLK,R24 (100K pull-down to GND),Audio Amp MAX98357A
+25,IO48,I2S_LRCK,R25 (100K pull-down to GND),Audio Amp MAX98357A
+26,IO45,No Connect (NC),None,Unconnected (marked with X)
+27,IO0,BOOT_IO0,None,Boot Mode Strapping Pin
+28,IO35,No Connect (NC),None,"PSRAM (Unconnected, marked with X)"
+29,IO36,No Connect (NC),None,"PSRAM (Unconnected, marked with X)"
+30,IO37,No Connect (NC),None,"PSRAM (Unconnected, marked with X)"
+31,IO38,No Connect (NC),None,Unconnected (marked with X)
+32,IO39,JTAG_TCK,R16 (100R series),JTAG
+33,IO40,JTAG_TMS,R17 (100R series),JTAG
+34,IO41,JTAG_TDI,R18 (100R series),JTAG
+35,IO42,JTAG_TDO,R19 (100R series),JTAG
+36,RXD0 (IO44),ESP_RX,None,UART0 RX
+37,TXD0 (IO43),ESP_TX,None,UART0 TX
+38,IO2,SD_MODE,None,Audio Amp Shutdown/Mode
+39,IO1,LEDRGB_DIN,R26 (100R series),RGB LED Data In

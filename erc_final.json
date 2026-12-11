@@ -1,0 +1,481 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-28T22:37:55",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/724c5de0-c04b-47b0-bab2-d31f9c9c9ca2",
+            "violations": [
+                {
+                    "description": "Symbol 'Conn_01x06' doesn't match copy in library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J3 [Conn_01x06]",
+                            "pos": {
+                                "x": 0.3937,
+                                "y": 1.7907
+                            },
+                            "uuid": "ff89c5b2-a4ee-43a8-9e16-3913c114dc04"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x04' doesn't match copy in library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J2 [Conn_01x04]",
+                            "pos": {
+                                "x": 0.4191,
+                                "y": 1.4859
+                            },
+                            "uuid": "b9ede353-3f74-42cd-b341-214c39ee68d7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'VEML7700_TR' doesn't match copy in library 'VEML7700_TR'",
+                    "items": [
+                        {
+                            "description": "Symbol U4 [VEML7700_TR]",
+                            "pos": {
+                                "x": 0.6477,
+                                "y": 0.6096
+                            },
+                            "uuid": "cca5dced-47d6-4217-99ae-eae5df837b3c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Battery_Cell' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol BT1 [Battery_Cell]",
+                            "pos": {
+                                "x": 0.9398,
+                                "y": 1.7145
+                            },
+                            "uuid": "5864a1da-777d-4092-8f8f-7b5093dd2624"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x14' doesn't match copy in library 'Connector_Generic'",
+                    "items": [
+                        {
+                            "description": "Symbol J4 [Conn_01x14]",
+                            "pos": {
+                                "x": 0.7747,
+                                "y": 1.016
+                            },
+                            "uuid": "758108e7-bc42-47b2-b75f-841b9c9fa10a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x14_Socket' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J5 [Conn_01x14_Socket]",
+                            "pos": {
+                                "x": 1.524,
+                                "y": 1.0287
+                            },
+                            "uuid": "02e93b71-25cd-4cc3-aca4-6a466029744f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'USB_C_Receptacle_USB2.0_16P' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [USB_C_Receptacle_USB2.0_16P]",
+                            "pos": {
+                                "x": 0.4064,
+                                "y": 0.8509
+                            },
+                            "uuid": "0c5bfc1c-8ca9-4dcd-b528-d13869e258cf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'R' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol F1 [R]",
+                            "pos": {
+                                "x": 1.5367,
+                                "y": 0.4064
+                            },
+                            "uuid": "cd1787ef-84a4-4360-98b3-0c53ffd7b099"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        },
+        {
+            "path": "/ESP32/",
+            "uuid_path": "/724c5de0-c04b-47b0-bab2-d31f9c9c9ca2/0891ce1b-2d5b-472d-a181-b6ecc83ec61c",
+            "violations": [
+                {
+                    "description": "Both LEDRGB_DIN and LED_DIN are attached to the same items; LEDRGB_DIN will be used in the netlist",
+                    "items": [
+                        {
+                            "description": "Global Label 'LEDRGB_DIN'",
+                            "pos": {
+                                "x": 1.1176,
+                                "y": 0.7112
+                            },
+                            "uuid": "438905cd-8412-456f-8653-51146d511759"
+                        },
+                        {
+                            "description": "Label 'LED_DIN'",
+                            "pos": {
+                                "x": 0.7366,
+                                "y": 1.7399
+                            },
+                            "uuid": "8c1f1d5a-6f0e-4b6f-9d5e-1a2b3c4d5e62"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "multiple_net_names"
+                },
+                {
+                    "description": "Local and global labels have same name",
+                    "items": [
+                        {
+                            "description": "Global Label '+5V_POST_FUSE'",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 1.6129
+                            },
+                            "uuid": "8c020269-c5ab-42ca-9013-69d452b89216"
+                        },
+                        {
+                            "description": "Label '+5V_POST_FUSE'",
+                            "pos": {
+                                "x": 1.4859,
+                                "y": 0.889
+                            },
+                            "uuid": "d00e29b3-60d4-4fb2-9da4-935e2109c385"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "same_local_global_label"
+                },
+                {
+                    "description": "Both +3V3 and 3V3_MCU_VCC are attached to the same items; +3V3 will be used in the netlist",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR050 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 0.2286,
+                                "y": 1.4478
+                            },
+                            "uuid": "bcbfa281-2328-4cab-854f-a56dee5dcd06"
+                        },
+                        {
+                            "description": "Label '3V3_MCU_VCC'",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 0.508
+                            },
+                            "uuid": "54d703c2-5b7b-41c9-aaaf-acd0b8f25a0c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "multiple_net_names"
+                },
+                {
+                    "description": "Local and global labels have same name",
+                    "items": [
+                        {
+                            "description": "Global Label 'I2C_SDA'",
+                            "pos": {
+                                "x": 2.1463,
+                                "y": 0.8001
+                            },
+                            "uuid": "458190b2-1baa-4586-b723-24e5e9c63402"
+                        },
+                        {
+                            "description": "Label 'I2C_SDA'",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.8001
+                            },
+                            "uuid": "65004357-cfd1-439a-b97b-68f40bc94a4d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "same_local_global_label"
+                }
+            ]
+        },
+        {
+            "path": "/PowerBlock/",
+            "uuid_path": "/724c5de0-c04b-47b0-bab2-d31f9c9c9ca2/667ba3f1-d7e2-4d05-beb3-ddf10ba2aeb1",
+            "violations": [
+                {
+                    "description": "Local and global labels have same name",
+                    "items": [
+                        {
+                            "description": "Global Label '+3V3'",
+                            "pos": {
+                                "x": 1.016,
+                                "y": 1.524
+                            },
+                            "uuid": "76988fce-3fbb-46dd-ae0f-082a0cb9d665"
+                        },
+                        {
+                            "description": "Label '+3V3'",
+                            "pos": {
+                                "x": 0.8509,
+                                "y": 1.524
+                            },
+                            "uuid": "abb96b9a-e7b6-4368-83e5-258175c87582"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "same_local_global_label"
+                },
+                {
+                    "description": "Both +5V_POST_FUSE and PWR_LED are attached to the same items; +5V_POST_FUSE will be used in the netlist",
+                    "items": [
+                        {
+                            "description": "Global Label '+5V_POST_FUSE'",
+                            "pos": {
+                                "x": 1.8034,
+                                "y": 0.4064
+                            },
+                            "uuid": "e82f4f0b-3665-4c41-9914-dfcdef0119e9"
+                        },
+                        {
+                            "description": "Global Label 'PWR_LED'",
+                            "pos": {
+                                "x": 1.7399,
+                                "y": 0.3683
+                            },
+                            "uuid": "c0c6a88f-b401-4d19-9c74-002cfc071acd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "multiple_net_names"
+                }
+            ]
+        },
+        {
+            "path": "/SPI_DISPLAY_IO/",
+            "uuid_path": "/724c5de0-c04b-47b0-bab2-d31f9c9c9ca2/6622447f-d0f8-46cb-bc0d-5c9ea56c9e65",
+            "violations": [
+                {
+                    "description": "Both GND and GND_J5 are attached to the same items; GND will be used in the netlist",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR070 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 1.0668,
+                                "y": 0.9144
+                            },
+                            "uuid": "fe0152d6-56d8-434b-8f4c-7389631b8939"
+                        },
+                        {
+                            "description": "Label 'GND_J5'",
+                            "pos": {
+                                "x": 1.3716,
+                                "y": 0.9017
+                            },
+                            "uuid": "4456a4e4-838a-452b-b386-a05d2d64654d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "multiple_net_names"
+                }
+            ]
+        },
+        {
+            "path": "/I2C_Sensors_RTC/",
+            "uuid_path": "/724c5de0-c04b-47b0-bab2-d31f9c9c9ca2/ac13b60e-cae2-4273-bbed-85d73e4f1aab",
+            "violations": [
+                {
+                    "description": "Both GND and 12db (Gain) are attached to the same items; GND will be used in the netlist",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR062 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 2.4638,
+                                "y": 0.5207
+                            },
+                            "uuid": "21234709-2e56-4481-a7e5-12b211b23bea"
+                        },
+                        {
+                            "description": "Label '12db (Gain)'",
+                            "pos": {
+                                "x": 1.2192,
+                                "y": 0.4445
+                            },
+                            "uuid": "0cf8a646-68c6-4558-87cf-c2c01da536f0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "multiple_net_names"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 1 [DIN, Unspecified, Line]",
+                            "pos": {
+                                "x": 1.7145,
+                                "y": 0.4445
+                            },
+                            "uuid": "735f261d-ba02-4b6a-a979-9a8ca5a461cc"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 23 [IO21, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.8382
+                            },
+                            "uuid": "90e7f442-4c3e-48f7-ba12-2d2ca958e1b5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 2 [GAIN_SLOT, Unspecified, Line]",
+                            "pos": {
+                                "x": 1.7145,
+                                "y": 0.4699
+                            },
+                            "uuid": "d76064ef-b0e5-4ccc-a1b6-b27e9bd65302"
+                        },
+                        {
+                            "description": "Symbol SW3 Pin 2 [R, Passive, Line]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 0.3556
+                            },
+                            "uuid": "f3266215-31a4-4a46-acde-4597f65990c1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 4 [*SD_MODE, Unspecified, Line]",
+                            "pos": {
+                                "x": 1.7145,
+                                "y": 0.5207
+                            },
+                            "uuid": "eae83ef0-e194-4ae4-81a0-922e5b659852"
+                        },
+                        {
+                            "description": "Symbol R21 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.5588
+                            },
+                            "uuid": "bf7726c7-83e4-4b70-ab7b-316e70fe8e31"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 16 [BCLK, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.2225,
+                                "y": 0.4699
+                            },
+                            "uuid": "0897e53f-2566-4f6d-8e26-1fd7e8cfaaf5"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 24 [IO47, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 1.1176
+                            },
+                            "uuid": "06a6d631-aa83-4448-871a-dc4e28c6310e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 14 [LRCLK, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.2225,
+                                "y": 0.5207
+                            },
+                            "uuid": "762529e7-c863-4300-9928-b70c68cf3106"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 25 [IO48, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 1.143
+                            },
+                            "uuid": "9af701d8-6847-4847-af6d-558b19de2dcf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        }
+    ],
+    "source": "WifiClockV4.kicad_sch"
+}
