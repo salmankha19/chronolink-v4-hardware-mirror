@@ -3,7 +3,7 @@
 # Pin values MUST match components/chronolink_hal/include/pdl_pins.h
 # ============================================================
 
-# ---------- I2C (sensors + DS3231M RTC) ----------
+# ---------- I2C (sensors + DS3231SN RTC) ----------
 CONFIG_BOARD_I2C_SDA=18
 CONFIG_BOARD_I2C_SCL=17
 CONFIG_PDL_PIN_I2C_SDA=18
