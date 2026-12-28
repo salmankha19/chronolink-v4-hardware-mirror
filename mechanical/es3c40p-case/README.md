@@ -16,6 +16,7 @@ module, and a wedge desk stand.
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
+| `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
 
 ## Hardware
 
@@ -33,8 +34,11 @@ module, and a wedge desk stand.
   designed to print without them).
 * **Front + LED module: white PLA.**
 * **Back + stand: gray PLA.**
-* **Print `fit_test_coupon` FIRST** and test-fit it against the real display module
-  and an M3 screw before committing to the ~4 h full print.
+* **Print `fit_test_coupon` AND `hole_pattern_gauge` first.** The PCB must drop
+  onto all 4 gauge pins and its outline must match the gauge plate. If a pin
+  misses, do not guess — measure the actual hole centre-to-centre spans and
+  report. Test-fit the coupon against the real display module and an M3 screw
+  before committing to the ~4 h full print.
 
 ## VERIFY before the full print
 
@@ -60,7 +64,7 @@ Run from this folder (Windows PowerShell 5.1):
 powershell -NoProfile -ExecutionPolicy Bypass -File .\render_stl.ps1
 ```
 
-The script wipes `stl\*.stl`, renders the 5 parts with `--export-format binstl`
+The script wipes `stl\*.stl`, renders the 6 parts with `--export-format binstl`
 (OpenSCAD 2021.01 defaults to ASCII STL) and aborts if any render fails.
 `render_stl.ps1` requires Windows PowerShell 5.1 (the -D quoting workaround is
 5.1-specific; PS 7.3+ needs a different passing mode).
@@ -74,6 +78,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.56 |
+| `hole_pattern_gauge` | 3.14 |
 
 If every file comes out at ~526,684 bytes / 54.4 cm3, the `-D part=` override did
 not take effect and the assembly preview was exported instead of the individual

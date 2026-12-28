@@ -4,7 +4,7 @@ if (-not (Test-Path $osc)) { $osc = "C:\Program Files (x86)\OpenSCAD-2021.01\ope
 New-Item -ItemType Directory -Force -Path stl | Out-Null
 Remove-Item stl\*.stl -ErrorAction SilentlyContinue
 $parts = [ordered]@{ front="front_bezel"; back="back_tub"; led="led_window_module";
-                     stand="desk_stand"; coupon="fit_test_coupon" }
+                     stand="desk_stand"; coupon="fit_test_coupon"; gauge="hole_pattern_gauge" }
 foreach ($p in $parts.GetEnumerator()) {
   Write-Host "Rendering $($p.Value) ..."
   $d = 'part=\"' + $p.Key + '\"'

@@ -86,10 +86,18 @@ module coupon(){
   }
   cz(2.6,7,9,0,3.25);
  }}
+module gauge(){
+ difference(){
+   bz(PCB_W,PCB_H,1.2,0,0,0);
+   bz(PCB_W-16,PCB_H-16,1.3,0,0,-0.05);   // 8 mm rim, lightened centre
+ }
+ corners()cz(3.1,4,0,0,1.2);               // 4x Ø3.1 x 4 pins at hole centres
+}
 if(part=="front")front();
 else if(part=="back")translate([0,0,-PART_Z])back();
 else if(part=="led")translate([0,0,BOZ])rotate([180,0,0])translate([-LED_POS[0],-LED_POS[1],0])led();
 else if(part=="stand")stand();
 else if(part=="coupon")coupon();
+else if(part=="gauge")gauge();
 else{color("white")front();color("gray")back();color("white")led();
      color("green",0.4)translate([0,0,PFZ])bz(PCB_W,PCB_H,PCB_T,0,0,0);}
