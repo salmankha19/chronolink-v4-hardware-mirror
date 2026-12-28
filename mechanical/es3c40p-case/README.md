@@ -81,16 +81,19 @@ parts.
 
 ## Assembly
 
-1. **PCB to front bosses** — 4x M3x20 through the PCB mounting holes into the
-   Ø2.6 pilots in the front bezel; hand-tight plus 1/4 turn (self-tapping, do not
-   overtighten).
-2. **Speaker** — stick it into the bottom-left recess with its own tape, route the
-   wire along the bottom wall, and plug the 1.25 mm jack in.
-3. **LED window module** — power the board on, slide the LED window module into its
-   12.2 mm hole and position it over the brightest spot, then dab glue on the
-   flange to lock it.
-4. **Close the case** — the tongue-and-groove joint self-aligns the back tub; fit
-   4x M3x20 from the back with the heads sitting in the Ø6.2 counterbores.
+Hardware: 4x M3x20 socket/pan head screws TOTAL — one per corner. Each screw
+retains the back cover and captures the PCB; there is no separate PCB screw set.
+
+1. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
+   in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
+2. Speaker: stick into the bottom-left recess with its own tape, route the wire
+   along the bottom wall, plug the 1.25 mm jack.
+3. LED window module: power the board via USB, slide the module into its 12.2 mm
+   hole, position over the brightest spot, dab glue on the flange.
+4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
+   0.2 mm above the PCB back). Drive the 4x M3x20 from the BACK: counterbore ->
+   back boss Ø3.4 clearance -> PCB hole Ø3.2 -> front boss Ø2.6 pilot.
+   Hand-tight + 1/4 turn; do not overtighten (self-tapping PLA).
 
 ## Thermal note
 
