@@ -78,3 +78,24 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 If every file comes out at ~526,684 bytes / 54.4 cm3, the `-D part=` override did
 not take effect and the assembly preview was exported instead of the individual
 parts.
+
+## Assembly
+
+1. **PCB to front bosses** — 4x M3x20 through the PCB mounting holes into the
+   Ø2.6 pilots in the front bezel; hand-tight plus 1/4 turn (self-tapping, do not
+   overtighten).
+2. **Speaker** — stick it into the bottom-left recess with its own tape, route the
+   wire along the bottom wall, and plug the 1.25 mm jack in.
+3. **LED window module** — power the board on, slide the LED window module into its
+   12.2 mm hole and position it over the brightest spot, then dab glue on the
+   flange to lock it.
+4. **Close the case** — the tongue-and-groove joint self-aligns the back tub; fit
+   4x M3x20 from the back with the heads sitting in the Ø6.2 counterbores.
+
+## Thermal note
+
+The charge IC reaches **62 °C** and PLA softens at about **55 °C**:
+
+* Keep the bottom intake slots and the top exhaust slots unblocked.
+* Check the case temperature during the first charge cycle.
+* If the back runs hot, print the back tub in **PETG** instead of PLA.
