@@ -11,7 +11,7 @@ LED_POS=[13.9,-4.5];             // VERIFY
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
 SPK_ZH=9.0;                              // speaker pocket wall height: BIZ-SPK_ZH (=15.6) .. BIZ
 SPK_LIP=2.0;                             // 2 retainer lips, floor end: BIZ-SPK_LIP (=22.6) .. BIZ
-BATT_EN=false; BATT_POS=[38,-14]; BATT=[30,20,2];  // battery bay recess + 2 strap slots (off for now)
+BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess + 2x dia3.5 zip holes
 USB_X=35; USB_W=22; USB_Z=[8.5,17.5];   // VERIFY
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
@@ -65,19 +65,20 @@ module back(){
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
   translate(SPK_POS)for(gx=[-16:8:16])for(gy=[-10,-3,3,10])
    translate([gx,gy,0])cz(3.0,BOZ-BIZ+1,0,0,BIZ-0.5);          // 20 floor grille holes in front of cone
-  if(BATT_EN)translate(BATT_POS){
-   rrect(BATT[0],BATT[1],2,BIZ-0.01,BIZ+1.0);                  // battery bay recess, 1 mm INTO the floor (BIZ = inner floor face)
-   for(bx=[-8,8])translate([bx,0,0])rrect(3,24,1,BIZ-0.5,BOZ+0.5);  // strap slots at x=30 / x=46
+  if(BATT_EN){
+   translate([38,-14,0]) rrect(30,20,2, BIZ-0.01, BIZ+1.0);
+   for(bx=[30,46]) translate([bx,-14,0]) cz(3.5, BOZ-BIZ+1, 0,0, BIZ-0.5);
   }
  }}
-module spk_pocket(){   // speaker pocket, cone-down on the floor; coordinates rel SPK_POS
+module spk_pocket(){
  translate(SPK_POS){
-  translate([0,-15.25,0])rrect(42,2.5,0.8,BIZ-SPK_ZH,BIZ);       // bottom wall
-  for(sx=[-21.25,21.25])for(sy=[-10,10])
-   translate([sx,sy,0])rrect(2.5,8,0.8,BIZ-SPK_ZH,BIZ);          // side walls, 12 mm wire slot centred
-  translate([0, 14.25,0])rrect(42,4.5,1.5,BIZ-SPK_LIP,BIZ);      // top retainer lip, overhangs inward
-  translate([0,-14.25,0])rrect(42,4.5,1.5,BIZ-SPK_LIP,BIZ);      // bottom retainer lip, overhangs inward
- }}
+  translate([0,-15.25,0]) rrect(42,2.5,0.8, BIZ-SPK_ZH, BIZ);
+  for(sx=[-21.25,21.25]) for(sy=[-10,10])
+    translate([sx,sy,0]) rrect(2.5,8,0.8, BIZ-SPK_ZH, BIZ);
+  translate([0, 14.25,0]) rrect(42,4.5,1.5, BIZ-SPK_LIP, BIZ);
+  translate([0,-14.25,0]) rrect(42,4.5,1.5, BIZ-SPK_LIP, BIZ);
+ }
+}
 module led(){
  difference(){
   union(){
