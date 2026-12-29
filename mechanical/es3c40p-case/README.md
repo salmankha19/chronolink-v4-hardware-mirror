@@ -56,6 +56,12 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 `SPK_POS` / `SPK` (speaker pocket) and `PCB_W` / `PCB_H` are worth a quick caliper
 check too.
 
+`SD_EN=false` and `BTN_EN=false`: the microSD cutout and the front button pinholes are
+disabled — the MicroSD is unused on this build, and the BOOT/RESET buttons face the
+rear. Service the board via USB auto-reset or by opening the case. The `SD_*` and
+`BTN_*` parameters stay in the model, so setting either flag to `true` brings the
+cutout back.
+
 ## Rendering the STLs
 
 Run from this folder (Windows PowerShell 5.1):
@@ -73,11 +79,11 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 
 | Part | Volume (cm3) |
 |------|--------------|
-| `front_bezel` | 15.78 |
-| `back_tub` | 26.69 |
+| `front_bezel` | 15.91 |
+| `back_tub` | 26.73 |
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
-| `fit_test_coupon` | 1.56 |
+| `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
 
 If every file comes out at ~526,684 bytes / 54.4 cm3, the `-D part=` override did

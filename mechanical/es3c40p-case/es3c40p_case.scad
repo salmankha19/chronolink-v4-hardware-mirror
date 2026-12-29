@@ -12,6 +12,8 @@ SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];
 USB_X=35; USB_W=22; USB_Z=[8.5,17.5];   // VERIFY
 SD_Y=0; SD_W=16; SD_Z=[9,15];           // VERIFY
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
+SD_EN=false;   // MicroSD unused on this build
+BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
 WIN=7; WIN_T=0.6; TUN=1.2; LED_HOLE=12.2; LED_PLATE=12.0; LED_FLANGE=16;
 BOSS_D=7; PILOT=2.6; SCREW=3.4; CBORE=6.2; CBORE_DP=3;   // 4x M3x20
 IW=PCB_W+2*CLR; IH=PCB_H+2*CLR; OW=IW+2*WALL; OH=IH+2*WALL;
@@ -32,8 +34,8 @@ module front(){
     rrect(IW,IH,3.6,FRONT_T,PART_Z+1);
     rrect(94.57+2*POCKET_CLR,60.88+2*POCKET_CLR,2.5,LFZ,FRONT_T+0.01);
     rrect(OPEN_X,OPEN_Y,1.5,-0.5,LFZ+0.01);
-    usb(); sd();
-    for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
+    usb(); if(SD_EN)sd();
+    if(BTN_EN)for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
    }
    corners()cz(BOSS_D,B1-FRONT_T,0,0,FRONT_T);
    difference(){rrect(IW+2*TONGUE_W,IH+2*TONGUE_W,4.2,PART_Z,PART_Z+TONGUE_H);
@@ -49,7 +51,7 @@ module back(){
     rrect(IW+0.2,IH+0.2,3.6,PART_Z-0.01,BIZ);
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
-    usb(); sd();
+    usb(); if(SD_EN)sd();
     translate(SPK_POS)rrect(SPK[0],SPK[1],2,BIZ-SPK[2],BIZ+0.01);
     for(gy=[3,6.5,10])translate([SPK_POS[0],gy,0])rrect(36,2.2,1,BIZ-0.5,BOZ+0.5);
     for(vx=[-45,-33,-21,5,15])bz(8,8,2.2,vx,-OH/2,15);
@@ -81,10 +83,11 @@ module stand(){
 module coupon(){
  difference(){
   union(){
-   difference(){bz(30,22,2.6,0,0,0); bz(20,12,1.91,-4,0,0.7);}
-   cz(7,7.65,9,0,2.6); cz(3.1,5,-9,0,2.6);
+   difference(){bz(36,22,2.6,0,0,0); bz(16,12,1.91,-9,0,0.7);}
+   cz(7,7.65,12,0,2.6);
+   cz(3.1,5,4,0,2.6);
   }
-  cz(2.6,7,9,0,3.25);
+  cz(2.6,7,12,0,3.25);
  }}
 module gauge(){
  difference(){
