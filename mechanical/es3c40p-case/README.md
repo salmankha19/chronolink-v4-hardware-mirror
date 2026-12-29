@@ -80,7 +80,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | Part | Volume (cm3) |
 |------|--------------|
 | `front_bezel` | 15.91 |
-| `back_tub` | 26.73 |
+| `back_tub` | 26.99 |
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
@@ -97,8 +97,9 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
 
 1. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
    in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
-2. Speaker: stick into the bottom-left recess with its own tape, route the wire
-   along the bottom wall, plug the 1.25 mm jack.
+2. Speaker: drop into the retention ring (locates + anti-shift), press its tape to the
+   floor (primary retention), route wire along bottom wall, plug the 1.25 mm jack.
+   The 3 grille slots sit above the speaker because the tape seals its footprint.
 3. LED window module: power the board via USB, slide the module into its 12.2 mm
    hole, position over the brightest spot, dab glue on the flange.
 4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
