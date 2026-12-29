@@ -12,7 +12,7 @@ module, and a wedge desk stand.
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
 | `stl/front_bezel.stl` | Front shell: display window, lens pocket, 22 mm USB rim notch (straddles the seam), 4 screw bosses. |
-| `stl/back_tub.stl` | Rear shell: 4-wall speaker pocket (top retainer lip, 2 x 12 mm side wire slots), 20-hole cone grille, battery bay + 2 strap slots, vent slots, LED cutout, 4 screw bosses. |
+| `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two floor-end retainer lips), 20-hole cone grille, vent slots, LED cutout, 4 screw bosses. |
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
@@ -49,19 +49,17 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 | `MODULE_T` | `11.45` | Lens front to PCB back face, worst case. If the coupon shows a gap, set `6.0` and re-check the stack-up. |
 | `LED_POS` | `[13.9, -4.5]` | Status-LED position on the PCB vs. the back-shell cutout. |
 | `USB_X` | `35` (`USB_W = 22`, `USB_Z = [8.5, 17.5]`) | USB-C connector X position and height off the PCB. The 22 mm notch is cut through **both** rims, so the connector sits in the seam. |
-| `SD_Y` | `0` (`SD_W = 16`, `SD_Z = [9, 15]`) | microSD slot Y position and height (unused: `SD_EN = false`). |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
-`SPK_POS` / `SPK` (speaker pocket), `SPK_ZH` / `SPK_LIP` (pocket wall and retainer
-lip heights) and `BATT_POS` / `BATT` (battery bay) are worth a quick caliper check
-too, as are `PCB_W` / `PCB_H`.
+`SPK_POS` / `SPK` (speaker pocket), `SPK_ZH` (pocket wall height) and `SPK_LIP`
+(floor-end retainer lip height) are worth a quick caliper check too, as are
+`PCB_W` / `PCB_H`.
 
-`SD_EN=false` and `BTN_EN=false`: the microSD cutout and the front button pinholes are
-disabled — the MicroSD is unused on this build, and the BOOT/RESET buttons face the
-rear. Service the board via USB auto-reset or by opening the case. The `SD_*` and
-`BTN_*` parameters stay in the model, so setting either flag to `true` brings the
-cutout back (in **both** shells for the SD).
+`BTN_EN=false`: the front button pinholes are disabled, because the BOOT/RESET buttons
+face the rear — service the board via USB auto-reset or by opening the case. The
+`BTN_*` parameters stay in the model, so setting the flag to `true` brings the
+pinholes back. `BATT_EN=false` likewise disables the battery bay (see below).
 
 ## Case features (final v3)
 
@@ -69,22 +67,29 @@ cutout back (in **both** shells for the SD).
   through the front rim **and** its tongue (`usb()` sits in the *outer* `difference()`
   of `front()`), and through the matching back rim, so the connector is not pinched
   by either half when the case closes.
-* **No microSD cutout.** `SD_EN=false` — the SD slot is unused, so both shells are
-  solid there and the short (`±x`) walls are uninterrupted.
-* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down.** The speaker drops into
-  the pocket with its **cone facing the floor** (`Z 15.6 … 24.6`, i.e. `BIZ-SPK_ZH …
-  BIZ`). Walls are 2.5 mm thick: a bottom wall, two side walls per side split by a
-  **12 mm wire slot centred on the speaker**, and a **top retainer lip**
-  (`42 x 4.5`, `Z 15.6 … 17.6`) that overhangs the speaker top edge by 2 mm — the
-  speaker slides in from the rim side and **under the lip**, which stops it lifting.
-  The speaker lead exits through **either 12 mm side slot**.
+* **No microSD cutout.** The microSD slot is unused on this build, so it is gone from
+  the model entirely — the `sd()` module, its calls (`front()` and `back()`) and the
+  `SD_Y` / `SD_W` / `SD_Z` / `SD_EN` parameters were deleted. Both shells are solid
+  on the short (`±x`) walls and the rim there is uninterrupted.
+* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down.** The speaker sits on the
+  floor with its **cone facing the floor** (`Z 15.6 … 24.6`, i.e. `BIZ-SPK_ZH …
+  BIZ`). Pocket walls are 2.5 mm thick: a bottom wall plus two side walls per side,
+  each side wall split by a **12 mm wire slot centred on the speaker**. Retention is
+  by **two retainer lips** (`42 x 4.5`, `Z 22.6 … 24.6`, i.e. `BIZ-SPK_LIP … BIZ`) at
+  the **floor end**, one on each long side (`y = ±14.25` rel, both overhanging
+  **inward**). Their inner edges are 24.0 mm apart against the 28.1 mm speaker, so
+  each lip overlaps the speaker edge by ~2 mm and stops it lifting off the floor.
+  Fit it at an angle: slide one long edge under the top lip at the floor, then press
+  the other edge down until it snaps under the bottom lip. The speaker lead exits
+  through **either 12 mm side slot**.
 * **Grille in front of the cone.** 20 x Ø3 mm holes (`gx = -16…16` step 8,
   `gy = -10, -3, 3, 10`) through the 2.4 mm floor, directly in front of the cone —
   not over the tape-sealed rim.
-* **Battery bay (`BATT_EN=true`).** `30 x 20 x 1 mm` recess in the floor at
-  `BATT_POS = [+38, -14]` (cut into the floor from the inner face at `BIZ`), plus two
-  `3 x 24 mm` **strap slots** through the floor at `x = +30` and `x = +46` for a hook
-  and loop / cable-tie strap.
+* **Battery bay — disabled for now (`BATT_EN=false`).** The bay stays in the model
+  behind the flag: a `30 x 20 x 1 mm` recess in the floor at `BATT_POS = [+38, -14]`
+  (cut into the floor from the inner face at `BIZ`) plus two `3 x 24 mm` **strap
+  slots** through the floor at `x = +30` and `x = +46` for a hook-and-loop / cable-tie
+  strap. With `BATT_EN=false` the floor is solid there — no recess, no slots.
 
 ## Rendering the STLs
 
@@ -104,7 +109,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | Part | Volume (cm3) |
 |------|--------------|
 | `front_bezel` | 15.92 |
-| `back_tub` | 28.14 |
+| `back_tub` | 29.12 |
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
@@ -121,12 +126,14 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
 
 1. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
    in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
-2. Speaker: cone **down** onto the floor, top edge first **under the 2 mm retainer
-   lip**, then drop it into the 4-wall pocket (bottom wall + two side walls). Press its
-   tape to the floor (primary retention) and take the lead out through **either** of the
-   12 mm side wire slots nearest the 1.25 mm jack. The 20-hole grille is in the floor
-   directly in front of the cone. Battery (if fitted): lay it in the 30 x 20 mm bay at
-   `+38, -14` and strap it through the two `3 x 24 mm` floor slots.
+2. Speaker: cone **down**. Tilt it into the pocket (bottom wall + two side walls) with
+   one long edge **under the top retainer lip** at the floor, then press the other long
+   edge down until it **snaps under the bottom retainer lip** and the speaker lies flat
+   on the floor. Press its tape to the floor (primary retention) and take the lead out
+   through **either** of the 12 mm side wire slots nearest the 1.25 mm jack. The
+   20-hole grille is in the floor directly in front of the cone. Battery bay: not cut
+   on this build (`BATT_EN=false`); if you enable it, lay the cell in the 30 x 20 mm bay
+   at `+38, -14` and strap it through the two `3 x 24 mm` floor slots.
 3. LED window module: power the board via USB, slide the module into its 12.2 mm
    hole, position over the brightest spot, dab glue on the flange.
 4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop

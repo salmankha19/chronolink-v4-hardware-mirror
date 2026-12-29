@@ -10,12 +10,10 @@ GAP=12.45; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
 LED_POS=[13.9,-4.5];             // VERIFY
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
 SPK_ZH=9.0;                              // speaker pocket wall height: BIZ-SPK_ZH (=15.6) .. BIZ
-SPK_LIP=2.0;                             // top retainer lip height: 15.6 .. 17.6
-BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];  // battery bay recess + 2 strap slots
+SPK_LIP=2.0;                             // 2 retainer lips, floor end: BIZ-SPK_LIP (=22.6) .. BIZ
+BATT_EN=false; BATT_POS=[38,-14]; BATT=[30,20,2];  // battery bay recess + 2 strap slots (off for now)
 USB_X=35; USB_W=22; USB_Z=[8.5,17.5];   // VERIFY
-SD_Y=0; SD_W=16; SD_Z=[9,15];           // VERIFY
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
-SD_EN=false;   // MicroSD unused on this build
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
 WIN=7; WIN_T=0.6; TUN=1.2; LED_HOLE=12.2; LED_PLATE=12.0; LED_FLANGE=16;
 BOSS_D=7; PILOT=2.6; SCREW=3.4; CBORE=6.2; CBORE_DP=3;   // 4x M3x20
@@ -29,7 +27,6 @@ module rrect(w,h,r,z0,z1){translate([0,0,z0])linear_extrude(z1-z0)offset(r=r)off
 module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
 module usb(){bz(USB_W,8,USB_Z[1]-USB_Z[0],USB_X,-OH/2,USB_Z[0]);}
-module sd(){bz(8,SD_W,SD_Z[1]-SD_Z[0],-OW/2,SD_Y,SD_Z[0]);}
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
 module front(){
  difference(){
@@ -46,7 +43,7 @@ module front(){
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }
   corners()cz(PILOT,7,0,0,B1-7+0.01);
-  usb(); if(SD_EN)sd();   // OUTER: cuts the rim AND the tongue (connector straddles the seam)
+  usb();                  // OUTER: cuts the rim AND the tongue (connector straddles the seam)
  }}
 module back(){
  difference(){
@@ -56,7 +53,7 @@ module back(){
     rrect(IW+0.2,IH+0.2,3.6,PART_Z-0.01,BIZ);
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
-    usb(); if(SD_EN)sd();
+    usb();
     for(vx=[-45,-33,-21,5,15])bz(8,8,2.2,vx,-OH/2,15);
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
@@ -78,7 +75,8 @@ module spk_pocket(){   // speaker pocket, cone-down on the floor; coordinates re
   translate([0,-15.25,0])rrect(42,2.5,0.8,BIZ-SPK_ZH,BIZ);       // bottom wall
   for(sx=[-21.25,21.25])for(sy=[-10,10])
    translate([sx,sy,0])rrect(2.5,8,0.8,BIZ-SPK_ZH,BIZ);          // side walls, 12 mm wire slot centred
-  translate([0,14.25,0])rrect(42,4.5,1.5,BIZ-SPK_ZH,BIZ-SPK_ZH+SPK_LIP);  // top retainer lip (2 mm overhang)
+  translate([0, 14.25,0])rrect(42,4.5,1.5,BIZ-SPK_LIP,BIZ);      // top retainer lip, overhangs inward
+  translate([0,-14.25,0])rrect(42,4.5,1.5,BIZ-SPK_LIP,BIZ);      // bottom retainer lip, overhangs inward
  }}
 module led(){
  difference(){
