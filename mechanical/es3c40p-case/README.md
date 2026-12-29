@@ -88,12 +88,13 @@ pinholes back. `BATT_EN=true` enables the battery bay (see below).
   BIZ`). Pocket walls are 2.5 mm thick: a bottom wall plus two side walls per side,
   each side wall split by a **12 mm wire slot centred on the speaker**. The **two
   retainer lips sit at the open (back) end** of the pocket — `42 x 4.5`, `Z 15.6 …
-  17.6`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP` — one on each long side (`y = ±12.25`
+  17.6`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP` — one on each long side (`y = ±9.75`
   rel, both overhanging **inward**), and **catch the speaker's back face**. They are
   part of the pocket walls, **not fused to the floor**: the floor-end band
   (`Z 22.6 … 24.6`, `BIZ-SPK_LIP … BIZ`) is completely clear. Their inner edges are
-  20.0 mm apart against the 28.1 mm speaker, so each lip overhangs the speaker rim by
-  ~4 mm per side. Fit it by **tilting and snapping** it under the lips: drop the
+  15.0 mm apart against the 28.1 mm speaker, so each lip overhangs the speaker rim by
+  ~6.5 mm per side (more back grip); the 12 mm wire slots (rel `y = ±6`) stay uncovered.
+  Fit it by **tilting and snapping** it under the lips: drop the
   speaker in cone-down, then press it in so the lips snap over its back face. Tape
   the rim to the floor as well. The speaker lead exits through **either 12 mm side
   slot**.
@@ -124,7 +125,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | Part | Volume (cm3) |
 |------|--------------|
 | `front_bezel` | 16.11 |
-| `back_tub` | 28.79 |
+| `back_tub` | 28.83 |
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
