@@ -20,6 +20,8 @@ IW=PCB_W+2*CLR; IH=PCB_H+2*CLR; OW=IW+2*WALL; OH=IH+2*WALL;
 LFZ=FRONT_T-POCKET_D; PBZ=LFZ+MODULE_T; PFZ=PBZ-PCB_T;
 B1=PFZ-0.3; BIZ=PBZ+GAP; BOZ=BIZ+BACK_T; B2=PBZ+0.2;
 HX=HOLE_DX/2; HY=HOLE_DY/2;
+// NOTE: rounding = offset(r)offset(-r); requires w>2r AND h>2r.
+//       h==2r degenerates the eroded core -> shape renders EMPTY.
 module rrect(w,h,r,z0,z1){translate([0,0,z0])linear_extrude(z1-z0)offset(r=r)offset(r=-r)square([w,h],center=true);}
 module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
@@ -52,14 +54,17 @@ module back(){
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
     usb(); if(SD_EN)sd();
-    translate(SPK_POS)rrect(SPK[0],SPK[1],2,BIZ-SPK[2],BIZ+0.01);
-    for(gy=[3,6.5,10])translate([SPK_POS[0],gy,0])rrect(36,2.2,1,BIZ-0.5,BOZ+0.5);
+    for(gy=[3,6.5,10])translate([SPK_POS[0],gy,0])rrect(30,2.0,0.9,BIZ-0.5,BOZ+0.5);
     for(vx=[-45,-33,-21,5,15])bz(8,8,2.2,vx,-OH/2,15);
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
     translate(LED_POS)bz(LED_HOLE,LED_HOLE,BACK_T+1,0,0,BIZ-0.5);
    }
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
+   translate(SPK_POS)difference(){
+    rrect(SPK[0]+1.6,SPK[1]+1.6,3,BIZ-1.0,BIZ+0.01);
+    rrect(SPK[0],SPK[1],2,BIZ-1.1,BIZ+0.1);
+   }
   }
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
  }}
