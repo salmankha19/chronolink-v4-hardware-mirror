@@ -75,8 +75,8 @@ module spk_pocket(){
   translate([0,-15.25,0]) rrect(42,2.5,0.8, BIZ-SPK_ZH, BIZ);
   for(sx=[-21.25,21.25]) for(sy=[-10,10])
     translate([sx,sy,0]) rrect(2.5,8,0.8, BIZ-SPK_ZH, BIZ);
-  translate([0, 14.25,0]) rrect(42,4.5,1.5, BIZ-SPK_LIP, BIZ);
-  translate([0,-14.25,0]) rrect(42,4.5,1.5, BIZ-SPK_LIP, BIZ);
+  translate([0, 14.25,0]) rrect(42,4.5,1.5, BIZ-SPK_ZH, BIZ-SPK_ZH+SPK_LIP);
+  translate([0,-14.25,0]) rrect(42,4.5,1.5, BIZ-SPK_ZH, BIZ-SPK_ZH+SPK_LIP);
  }
 }
 module led(){

@@ -12,7 +12,7 @@ module, and a wedge desk stand.
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
 | `stl/front_bezel.stl` | Front shell: display window, lens pocket, 22 mm USB rim notch (straddles the seam), 4 screw bosses. |
-| `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two low back lips), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), vent slots, LED cutout, 4 screw bosses. |
+| `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), vent slots, LED cutout, 4 screw bosses. |
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
@@ -53,8 +53,8 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
 `SPK_POS` / `SPK` (speaker pocket), `SPK_ZH` (pocket wall height) and `SPK_LIP`
-(height of the two low back lips that hold the speaker) are worth a quick caliper
-check too, as are `PCB_W` / `PCB_H`.
+(height of the two open-end retainer lips) are worth a quick caliper check too, as
+are `PCB_W` / `PCB_H`.
 
 `BTN_EN=false`: the front button pinholes are disabled, because the BOOT/RESET buttons
 face the rear — service the board via USB auto-reset or by opening the case. The
@@ -74,15 +74,16 @@ pinholes back. `BATT_EN=true` enables the battery bay (see below).
 * **Speaker pocket (rear shell, rel `SPK_POS`), cone-down.** The speaker sits on the
   floor with its **cone facing the floor** (`Z 15.6 … 24.6`, i.e. `BIZ-SPK_ZH …
   BIZ`). Pocket walls are 2.5 mm thick: a bottom wall plus two side walls per side,
-  each side wall split by a **12 mm wire slot centred on the speaker**. The speaker
-  is held by **two low back lips** (`42 x 4.5`, `Z 22.6 … 24.6`, i.e. `BIZ-SPK_LIP …
-  BIZ`) at the **floor end**, one on each long side (`y = ±14.25` rel, both
-  overhanging **inward**). Their inner edges are 24.0 mm apart against the 28.1 mm
-  speaker, so each lip overlaps the speaker edge by ~2 mm and stops it lifting off
-  the floor. Fit it by **tilting and snapping** it under the lips: slide one long
-  edge under the top lip at the floor, then press the other edge down until it snaps
-  under the bottom lip. Tape the rim to the floor as well. The speaker lead exits
-  through **either 12 mm side slot**.
+  each side wall split by a **12 mm wire slot centred on the speaker**. The **two
+  retainer lips sit at the open (back) end** of the pocket — `42 x 4.5`, `Z 15.6 …
+  17.6`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP` — one on each long side (`y = ±14.25`
+  rel, both overhanging **inward**), and **catch the speaker's back face**. They are
+  part of the pocket walls, **not fused to the floor**: the floor-end band
+  (`Z 22.6 … 24.6`, `BIZ-SPK_LIP … BIZ`) is completely clear. Their inner edges are
+  24.0 mm apart against the 28.1 mm speaker, so each lip overlaps ~2 mm per side. Fit
+  it by **tilting and snapping** it under the lips: drop the speaker in cone-down,
+  then press it in so the lips snap over its back face. Tape the rim to the floor as
+  well. The speaker lead exits through **either 12 mm side slot**.
 * **Grille in front of the cone.** 20 x Ø3 mm holes (`gx = -16…16` step 8,
   `gy = -10, -3, 3, 10`) through the 2.4 mm floor, directly in front of the cone —
   not over the tape-sealed rim.
@@ -127,14 +128,14 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
 
 1. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
    in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
-2. Speaker: cone **down**. The speaker is held by **two low back lips** — tilt it in
-   (bottom wall + two side walls), slide one long edge under the top lip at the floor,
-   then press the other long edge down so it **snaps under** the bottom lip and lies
-   flat. Press its tape to the floor too and take the lead out through **either** of the
-   12 mm side wire slots nearest the 1.25 mm jack. The 20-hole grille is in the floor
-   directly in front of the cone. Battery: tape + zip tie — lay the cell in the 30 x 20
-   mm bay at `+38, -14` (1 mm recess in the floor) and thread the zip tie through the
-   **two Ø3.5 round holes** at `x = +30` and `x = +46` (no vertical slots).
+2. Speaker: cone **down**. The **retainer lips at the open end catch the speaker's back
+   face (tilt/snap under); they are not floor-fused** — drop the speaker into the pocket
+   (bottom wall + two side walls) cone-down, then press it in until the lips snap over
+   its back face. Press its tape to the floor too and take the lead out through
+   **either** of the 12 mm side wire slots nearest the 1.25 mm jack. The 20-hole grille
+   is in the floor directly in front of the cone. Battery: tape + zip tie — lay the cell
+   in the 30 x 20 mm bay at `+38, -14` (1 mm recess in the floor) and thread the zip tie
+   through the **two Ø3.5 round holes** at `x = +30` and `x = +46` (no vertical slots).
 3. LED window module: power the board via USB, slide the module into its 12.2 mm
    hole, position over the brightest spot, dab glue on the flange.
 4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
