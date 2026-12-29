@@ -11,8 +11,8 @@ module, and a wedge desk stand.
 |------|---------|
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
-| `stl/front_bezel.stl` | Front shell: display window, lens pocket, 12 x 5 mm rounded USB-C port on the bottom edge (straddles the seam), 4 screw bosses. |
-| `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), vent slots, LED cutout, 4 screw bosses. |
+| `stl/front_bezel.stl` | Front shell: display window, lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (centred on `Y = 0`, straddles the seam), 4 screw bosses. |
+| `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vent slots (5 bottom long wall, 6 top long wall, 2 right short wall), LED cutout, 4 screw bosses. |
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
@@ -48,7 +48,7 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 |-----------|---------------|-------|
 | `MODULE_T` | `11.45` | Lens front to PCB back face, worst case. If the coupon shows a gap, set `6.0` and re-check the stack-up. |
 | `LED_POS` | `[13.9, -4.5]` | Status-LED position on the PCB vs. the back-shell cutout. |
-| `USB_X` | `35` | USB-C connector X position. `usb()` cuts a **12 x 5 mm rounded (r 2.0) slot** at `Z 10.5 … 15.5` through **both** rims, so the connector sits in the seam. |
+| USB-C port position | left short edge, centred on `Y = 0`, `Z 10.5 … 15.5` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, cut through **both** rims so the connector sits in the seam. Confirm the socket lines up with this edge. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
@@ -63,14 +63,22 @@ pinholes back. `BATT_EN=true` enables the battery bay (see below).
 
 ## Case features (final v3)
 
-* **USB-C port = 12 x 5 mm rounded opening on the bottom edge (not an SD slot).**
-  `usb()` is `rrect(12, 5, 2.0, -4, 4)` rotated into the bottom long wall at
-  `x = USB_X = 35`, centred on `Z 13` (so `Z 10.5 … 15.5`, 2 mm corner radii) and
-  extruded ±4 mm about the seam plane `y = -OH/2`. It is cut through the front rim
-  **and** its tongue (`usb()` sits in the *outer* `difference()` of `front()`), and
-  through the matching back rim, so the connector is not pinched by either half when
-  the case closes. There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch
-  and its `USB_W` / `USB_Z` parameters are gone.
+* **USB-C = 12 x 5 mm rounded port on the LEFT short edge**, centred on `Y = 0`
+  (symmetric: `33.22 mm` = `OH/2` from each outer end, ~`27 mm` of straight edge to
+  each end) and **straddling the seam** at `Z 13`. `usb()` is
+  `translate([-OW/2,0,13]) rotate([0,90,0]) rrect(5, 12, 2.0, -4, 4)` — 12 mm along
+  `Y`, 5 mm along `Z` (`Z 10.5 … 15.5`), `2 mm` corner radii, extruded ±4 mm about the
+  left wall plane `x = -OW/2`. It is cut through the front rim **and** its tongue
+  (`usb()` sits in the *outer* `difference()` of `front()`), and through the matching
+  back rim, so the connector is not pinched by either half when the case closes.
+  There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch and its
+  `USB_W` / `USB_Z` / `USB_X` parameters are gone.
+* **Bottom + right openings are cooling vents, not ports.** The **bottom long wall**
+  has **no USB opening** at all — only its 5 vent slots (`8 x 8`, `vx = -45, -33,
+  -21, 5, 15`, `Z 15 … 17.2`) in the back tub. The **top long wall** carries 6 more
+  (`vx = -40, -25, -10, 5, 20, 35`, `Z 19 … 21.2`) and the **right short wall** 2
+  (`8 x 6` at `vy = -18, -10`, `Z 17 … 19.2`). The left short wall carries only the
+  USB-C port.
 * **No microSD cutout.** The microSD slot is unused on this build, so it is gone from
   the model entirely — the `sd()` module, its calls (`front()` and `back()`) and the
   `SD_Y` / `SD_W` / `SD_Z` / `SD_EN` parameters were deleted. Both shells are solid

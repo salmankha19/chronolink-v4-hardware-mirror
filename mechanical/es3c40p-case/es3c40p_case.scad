@@ -12,7 +12,6 @@ SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.
 SPK_ZH=9.0;                              // speaker pocket wall height: BIZ-SPK_ZH (=15.6) .. BIZ
 SPK_LIP=2.0;                             // lips at the OPEN end: BIZ-SPK_ZH (=15.6) .. +SPK_LIP (=17.6)
 BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess + 2x dia3.5 zip holes
-USB_X=35;                                // USB-C port centre; usb() cuts a 12x5 r2.0 rounded slot
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
 WIN=7; WIN_T=0.6; TUN=1.2; LED_HOLE=12.2; LED_PLATE=12.0; LED_FLANGE=16;
@@ -26,7 +25,7 @@ HX=HOLE_DX/2; HY=HOLE_DY/2;
 module rrect(w,h,r,z0,z1){translate([0,0,z0])linear_extrude(z1-z0)offset(r=r)offset(r=-r)square([w,h],center=true);}
 module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
-module usb(){ translate([USB_X,-OH/2,13]) rotate([90,0,0]) rrect(12,5,2.0,-4,4); }
+module usb(){ translate([-OW/2,0,13]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
 module front(){
  difference(){
