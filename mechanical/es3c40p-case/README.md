@@ -11,7 +11,7 @@ module, and a wedge desk stand.
 |------|---------|
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
-| `stl/front_bezel.stl` | Front shell: display window, lens pocket, 22 mm USB rim notch (straddles the seam), 4 screw bosses. |
+| `stl/front_bezel.stl` | Front shell: display window, lens pocket, 12 x 5 mm rounded USB-C port on the bottom edge (straddles the seam), 4 screw bosses. |
 | `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), vent slots, LED cutout, 4 screw bosses. |
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
@@ -48,7 +48,7 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 |-----------|---------------|-------|
 | `MODULE_T` | `11.45` | Lens front to PCB back face, worst case. If the coupon shows a gap, set `6.0` and re-check the stack-up. |
 | `LED_POS` | `[13.9, -4.5]` | Status-LED position on the PCB vs. the back-shell cutout. |
-| `USB_X` | `35` (`USB_W = 22`, `USB_Z = [8.5, 17.5]`) | USB-C connector X position and height off the PCB. The 22 mm notch is cut through **both** rims, so the connector sits in the seam. |
+| `USB_X` | `35` | USB-C connector X position. `usb()` cuts a **12 x 5 mm rounded (r 2.0) slot** at `Z 10.5 … 15.5` through **both** rims, so the connector sits in the seam. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
@@ -63,10 +63,14 @@ pinholes back. `BATT_EN=true` enables the battery bay (see below).
 
 ## Case features (final v3)
 
-* **USB straddles the seam.** The 22 mm x 9 mm notch (`USB_W` x `USB_Z`) is cut
-  through the front rim **and** its tongue (`usb()` sits in the *outer* `difference()`
-  of `front()`), and through the matching back rim, so the connector is not pinched
-  by either half when the case closes.
+* **USB-C port = 12 x 5 mm rounded opening on the bottom edge (not an SD slot).**
+  `usb()` is `rrect(12, 5, 2.0, -4, 4)` rotated into the bottom long wall at
+  `x = USB_X = 35`, centred on `Z 13` (so `Z 10.5 … 15.5`, 2 mm corner radii) and
+  extruded ±4 mm about the seam plane `y = -OH/2`. It is cut through the front rim
+  **and** its tongue (`usb()` sits in the *outer* `difference()` of `front()`), and
+  through the matching back rim, so the connector is not pinched by either half when
+  the case closes. There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch
+  and its `USB_W` / `USB_Z` parameters are gone.
 * **No microSD cutout.** The microSD slot is unused on this build, so it is gone from
   the model entirely — the `sd()` module, its calls (`front()` and `back()`) and the
   `SD_Y` / `SD_W` / `SD_Z` / `SD_EN` parameters were deleted. Both shells are solid
@@ -76,14 +80,15 @@ pinholes back. `BATT_EN=true` enables the battery bay (see below).
   BIZ`). Pocket walls are 2.5 mm thick: a bottom wall plus two side walls per side,
   each side wall split by a **12 mm wire slot centred on the speaker**. The **two
   retainer lips sit at the open (back) end** of the pocket — `42 x 4.5`, `Z 15.6 …
-  17.6`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP` — one on each long side (`y = ±14.25`
+  17.6`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP` — one on each long side (`y = ±12.25`
   rel, both overhanging **inward**), and **catch the speaker's back face**. They are
   part of the pocket walls, **not fused to the floor**: the floor-end band
   (`Z 22.6 … 24.6`, `BIZ-SPK_LIP … BIZ`) is completely clear. Their inner edges are
-  24.0 mm apart against the 28.1 mm speaker, so each lip overlaps ~2 mm per side. Fit
-  it by **tilting and snapping** it under the lips: drop the speaker in cone-down,
-  then press it in so the lips snap over its back face. Tape the rim to the floor as
-  well. The speaker lead exits through **either 12 mm side slot**.
+  20.0 mm apart against the 28.1 mm speaker, so each lip overhangs the speaker rim by
+  ~4 mm per side. Fit it by **tilting and snapping** it under the lips: drop the
+  speaker in cone-down, then press it in so the lips snap over its back face. Tape
+  the rim to the floor as well. The speaker lead exits through **either 12 mm side
+  slot**.
 * **Grille in front of the cone.** 20 x Ø3 mm holes (`gx = -16…16` step 8,
   `gy = -10, -3, 3, 10`) through the 2.4 mm floor, directly in front of the cone —
   not over the tape-sealed rim.
@@ -110,8 +115,8 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 
 | Part | Volume (cm3) |
 |------|--------------|
-| `front_bezel` | 15.92 |
-| `back_tub` | 28.50 |
+| `front_bezel` | 16.11 |
+| `back_tub` | 28.79 |
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
