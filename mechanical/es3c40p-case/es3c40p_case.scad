@@ -8,7 +8,10 @@ CLR=0.30; WALL=2.4; FRONT_T=2.6; BACK_T=2.4; R_OUT=6;
 POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.8; OPEN_Y=57.0;
 GAP=12.45; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
 LED_POS=[13.9,-4.5];             // VERIFY
-SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];
+SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
+SPK_ZH=9.0;                              // speaker pocket wall height: BIZ-SPK_ZH (=15.6) .. BIZ
+SPK_LIP=2.0;                             // top retainer lip height: 15.6 .. 17.6
+BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];  // battery bay recess + 2 strap slots
 USB_X=35; USB_W=22; USB_Z=[8.5,17.5];   // VERIFY
 SD_Y=0; SD_W=16; SD_Z=[9,15];           // VERIFY
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
@@ -36,7 +39,6 @@ module front(){
     rrect(IW,IH,3.6,FRONT_T,PART_Z+1);
     rrect(94.57+2*POCKET_CLR,60.88+2*POCKET_CLR,2.5,LFZ,FRONT_T+0.01);
     rrect(OPEN_X,OPEN_Y,1.5,-0.5,LFZ+0.01);
-    usb(); if(SD_EN)sd();
     if(BTN_EN)for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
    }
    corners()cz(BOSS_D,B1-FRONT_T,0,0,FRONT_T);
@@ -44,6 +46,7 @@ module front(){
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }
   corners()cz(PILOT,7,0,0,B1-7+0.01);
+  usb(); if(SD_EN)sd();   // OUTER: cuts the rim AND the tongue (connector straddles the seam)
  }}
 module back(){
  difference(){
@@ -54,19 +57,28 @@ module back(){
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
     usb(); if(SD_EN)sd();
-    for(gy=[3,6.5,10])translate([SPK_POS[0],gy,0])rrect(30,2.0,0.9,BIZ-0.5,BOZ+0.5);
     for(vx=[-45,-33,-21,5,15])bz(8,8,2.2,vx,-OH/2,15);
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
     translate(LED_POS)bz(LED_HOLE,LED_HOLE,BACK_T+1,0,0,BIZ-0.5);
    }
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
-   translate(SPK_POS)difference(){
-    rrect(SPK[0]+1.6,SPK[1]+1.6,3,BIZ-1.0,BIZ+0.01);
-    rrect(SPK[0],SPK[1],2,BIZ-1.1,BIZ+0.1);
-   }
+   spk_pocket();
   }
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
+  translate(SPK_POS)for(gx=[-16:8:16])for(gy=[-10,-3,3,10])
+   translate([gx,gy,0])cz(3.0,BOZ-BIZ+1,0,0,BIZ-0.5);          // 20 floor grille holes in front of cone
+  if(BATT_EN)translate(BATT_POS){
+   rrect(BATT[0],BATT[1],2,BIZ-0.01,BIZ+1.0);                  // battery bay recess, 1 mm INTO the floor (BIZ = inner floor face)
+   for(bx=[-8,8])translate([bx,0,0])rrect(3,24,1,BIZ-0.5,BOZ+0.5);  // strap slots at x=30 / x=46
+  }
+ }}
+module spk_pocket(){   // speaker pocket, cone-down on the floor; coordinates rel SPK_POS
+ translate(SPK_POS){
+  translate([0,-15.25,0])rrect(42,2.5,0.8,BIZ-SPK_ZH,BIZ);       // bottom wall
+  for(sx=[-21.25,21.25])for(sy=[-10,10])
+   translate([sx,sy,0])rrect(2.5,8,0.8,BIZ-SPK_ZH,BIZ);          // side walls, 12 mm wire slot centred
+  translate([0,14.25,0])rrect(42,4.5,1.5,BIZ-SPK_ZH,BIZ-SPK_ZH+SPK_LIP);  // top retainer lip (2 mm overhang)
  }}
 module led(){
  difference(){

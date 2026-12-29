@@ -11,8 +11,8 @@ module, and a wedge desk stand.
 |------|---------|
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
-| `stl/front_bezel.stl` | Front shell: display window, lens pocket, USB / SD / button cutouts, 4 screw bosses. |
-| `stl/back_tub.stl` | Rear shell: speaker pocket + grille, vent slots, LED cutout, 4 screw bosses. |
+| `stl/front_bezel.stl` | Front shell: display window, lens pocket, 22 mm USB rim notch (straddles the seam), 4 screw bosses. |
+| `stl/back_tub.stl` | Rear shell: 4-wall speaker pocket (top retainer lip, 2 x 12 mm side wire slots), 20-hole cone grille, battery bay + 2 strap slots, vent slots, LED cutout, 4 screw bosses. |
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
@@ -48,19 +48,43 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 |-----------|---------------|-------|
 | `MODULE_T` | `11.45` | Lens front to PCB back face, worst case. If the coupon shows a gap, set `6.0` and re-check the stack-up. |
 | `LED_POS` | `[13.9, -4.5]` | Status-LED position on the PCB vs. the back-shell cutout. |
-| `USB_X` | `35` (`USB_W = 22`, `USB_Z = [8.5, 17.5]`) | USB-C connector X position and height off the PCB. |
-| `SD_Y` | `0` (`SD_W = 16`, `SD_Z = [9, 15]`) | microSD slot Y position and height. |
+| `USB_X` | `35` (`USB_W = 22`, `USB_Z = [8.5, 17.5]`) | USB-C connector X position and height off the PCB. The 22 mm notch is cut through **both** rims, so the connector sits in the seam. |
+| `SD_Y` | `0` (`SD_W = 16`, `SD_Z = [9, 15]`) | microSD slot Y position and height (unused: `SD_EN = false`). |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
-`SPK_POS` / `SPK` (speaker pocket) and `PCB_W` / `PCB_H` are worth a quick caliper
-check too.
+`SPK_POS` / `SPK` (speaker pocket), `SPK_ZH` / `SPK_LIP` (pocket wall and retainer
+lip heights) and `BATT_POS` / `BATT` (battery bay) are worth a quick caliper check
+too, as are `PCB_W` / `PCB_H`.
 
 `SD_EN=false` and `BTN_EN=false`: the microSD cutout and the front button pinholes are
 disabled — the MicroSD is unused on this build, and the BOOT/RESET buttons face the
 rear. Service the board via USB auto-reset or by opening the case. The `SD_*` and
 `BTN_*` parameters stay in the model, so setting either flag to `true` brings the
-cutout back.
+cutout back (in **both** shells for the SD).
+
+## Case features (final v3)
+
+* **USB straddles the seam.** The 22 mm x 9 mm notch (`USB_W` x `USB_Z`) is cut
+  through the front rim **and** its tongue (`usb()` sits in the *outer* `difference()`
+  of `front()`), and through the matching back rim, so the connector is not pinched
+  by either half when the case closes.
+* **No microSD cutout.** `SD_EN=false` — the SD slot is unused, so both shells are
+  solid there and the short (`±x`) walls are uninterrupted.
+* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down.** The speaker drops into
+  the pocket with its **cone facing the floor** (`Z 15.6 … 24.6`, i.e. `BIZ-SPK_ZH …
+  BIZ`). Walls are 2.5 mm thick: a bottom wall, two side walls per side split by a
+  **12 mm wire slot centred on the speaker**, and a **top retainer lip**
+  (`42 x 4.5`, `Z 15.6 … 17.6`) that overhangs the speaker top edge by 2 mm — the
+  speaker slides in from the rim side and **under the lip**, which stops it lifting.
+  The speaker lead exits through **either 12 mm side slot**.
+* **Grille in front of the cone.** 20 x Ø3 mm holes (`gx = -16…16` step 8,
+  `gy = -10, -3, 3, 10`) through the 2.4 mm floor, directly in front of the cone —
+  not over the tape-sealed rim.
+* **Battery bay (`BATT_EN=true`).** `30 x 20 x 1 mm` recess in the floor at
+  `BATT_POS = [+38, -14]` (cut into the floor from the inner face at `BIZ`), plus two
+  `3 x 24 mm` **strap slots** through the floor at `x = +30` and `x = +46` for a hook
+  and loop / cable-tie strap.
 
 ## Rendering the STLs
 
@@ -79,16 +103,16 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 
 | Part | Volume (cm3) |
 |------|--------------|
-| `front_bezel` | 15.91 |
-| `back_tub` | 26.99 |
+| `front_bezel` | 15.92 |
+| `back_tub` | 28.14 |
 | `led_window_module` | 0.98 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
 
-If every file comes out at ~526,684 bytes / 54.4 cm3, the `-D part=` override did
-not take effect and the assembly preview was exported instead of the individual
-parts.
+If every file comes out at the same size (and the identical volume) the `-D part=`
+override did not take effect and the assembly preview was exported instead of the
+individual parts.
 
 ## Assembly
 
@@ -97,9 +121,12 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
 
 1. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
    in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
-2. Speaker: drop into the retention ring (locates + anti-shift), press its tape to the
-   floor (primary retention), route wire along bottom wall, plug the 1.25 mm jack.
-   The 3 grille slots sit above the speaker because the tape seals its footprint.
+2. Speaker: cone **down** onto the floor, top edge first **under the 2 mm retainer
+   lip**, then drop it into the 4-wall pocket (bottom wall + two side walls). Press its
+   tape to the floor (primary retention) and take the lead out through **either** of the
+   12 mm side wire slots nearest the 1.25 mm jack. The 20-hole grille is in the floor
+   directly in front of the cone. Battery (if fitted): lay it in the 30 x 20 mm bay at
+   `+38, -14` and strap it through the two `3 x 24 mm` floor slots.
 3. LED window module: power the board via USB, slide the module into its 12.2 mm
    hole, position over the brightest spot, dab glue on the flange.
 4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
