@@ -9,14 +9,15 @@ module, and a wedge desk stand.
 
 | File | Purpose |
 |------|---------|
-| `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon` (or anything else = assembly preview with PCB block). |
-| `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
+| `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon`, `gauge`, `skeleton` (or anything else = assembly preview with PCB block). |
+| `render_stl.ps1` | Batch-exports all 7 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
 | `stl/front_bezel.stl` | Front shell: display window, lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (centred on `Y = 0`, straddles the seam), 4 screw bosses. |
 | `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vent slots (5 bottom long wall, 6 top long wall, 2 right short wall), LED cutout, 4 screw bosses. |
 | `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
 | `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
+| `stl/skeleton_fit_gauges.stl` | Skeleton fit gauges, one flat plate: **A** speaker depth box, **B** lens-pocket / boss stack gauge, **C** window ring (see below). |
 
 ## Hardware
 
@@ -39,6 +40,9 @@ module, and a wedge desk stand.
   misses, do not guess — measure the actual hole centre-to-centre spans and
   report. Test-fit the coupon against the real display module and an M3 screw
   before committing to the ~4 h full print.
+* **`skeleton_fit_gauges` (one flat plate, ~10 min) checks the stack-up** before the
+  full print: speaker depth 10.5, lens-pocket floor 0.7 / boss top 8.0, and the
+  84.4 x 56.6 view-area opening at +2.875 (see below).
 
 ## VERIFY before the full print
 
@@ -60,6 +64,23 @@ are `PCB_W` / `PCB_H`.
 face the rear — service the board via USB auto-reset or by opening the case. The
 `BTN_*` parameters stay in the model, so setting the flag to `true` brings the
 pinholes back. `BATT_EN=true` enables the battery bay (see below).
+
+## Skeleton fit gauges (depth/stack/window)
+
+`skeleton_fit_gauges.stl` (`part="skeleton"`) is **one flat plate** — no supports, no
+assembly — that pins down the three stack-up numbers the full case depends on. All
+three gauges sit on `Z = 0` (max height 12.9 mm):
+
+| Gauge | Position | What it measures | Target |
+|-------|----------|------------------|--------|
+| **A — speaker depth box** | `X -83 … -37` | Open box: outer `46 x 33 x 12.9`, internal pocket `40.6 x 28.1`, floor `2.4` | **Internal depth 10.5** (`12.9 - 2.4`). The real speaker must drop into the 40.6 x 28.1 pocket and sit **flush or just below** the top rim. |
+| **B — lens-pocket / boss stack gauge** | `X -18 … 18` | `36 x 22 x 2.6` plate with the `16 x 12` lens pocket cut to a **0.7 floor** (1.9 deep), plus a Ø7 boss whose **top is at 8.0** with a Ø2.6 pilot | Lens pocket floor **0.7**, boss top **8.0** (`0.7 + 7.3`). Check the ES3C40P lens drops 1.9 mm into the pocket and the boss reaches the module's back face. |
+| **C — window ring** | `X 12.5 … 107.5` | `95 x 61 x 2` ring (lens-OD outline) with the view-area opening `84.4 x 56.6` **offset +2.875 in X** | Opening **84.4 x 56.6**, offset **+2.875** from the ring centre (left wall 8.175, right wall 2.425, top/bottom 2.2). Lay the module on it and confirm the active area is centred in the frame. |
+
+Notes: the ring's left (`+X`-offset) wall overlaps gauge B's base plate on the plate, so
+OpenSCAD unions the two into one shell — the ring opening itself (starting at
+`x = 20.675`) is untouched, and the pair still prints flat. Gauge B's Ø2.6 pilot cuts
+through the Ø7 boss from `Z 3.25` up, so the boss reads as a ring in section.
 
 ## Case features (final v3)
 
@@ -115,7 +136,7 @@ Run from this folder (Windows PowerShell 5.1):
 powershell -NoProfile -ExecutionPolicy Bypass -File .\render_stl.ps1
 ```
 
-The script wipes `stl\*.stl`, renders the 6 parts with `--export-format binstl`
+The script wipes `stl\*.stl`, renders the 7 parts with `--export-format binstl`
 (OpenSCAD 2021.01 defaults to ASCII STL) and aborts if any render fails.
 `render_stl.ps1` requires Windows PowerShell 5.1 (the -D quoting workaround is
 5.1-specific; PS 7.3+ needs a different passing mode).
@@ -130,6 +151,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
+| `skeleton_fit_gauges` | 11.31 |
 
 If every file comes out at the same size (and the identical volume) the `-D part=`
 override did not take effect and the assembly preview was exported instead of the

@@ -111,11 +111,24 @@ module gauge(){
  }
  corners()cz(3.1,4,0,0,1.2);               // 4x Ø3.1 x 4 pins at hole centres
 }
+module skeleton(){
+ // A speaker DEPTH gauge: open box, internal 40.6x28.1 x 10.5 deep, floor 2.4
+ translate([-60,0,0]) difference(){ bz(46,33,12.9,0,0,0); bz(40.6,28.1,10.5,0,0,2.4); }
+ // B STACK gauge: lens pocket floor 0.7 (1.9 deep) + boss top at 0.7+7.3=8.0
+ translate([0,0,0]) difference(){
+   union(){ difference(){ bz(36,22,2.6,0,0,0); bz(16,12,1.91,-9,0,0.7); }
+            cz(7,5.4,12,0,2.6); cz(3.1,5,4,0,2.6); }
+   cz(2.6,7,12,0,3.25); }
+ // C WINDOW ring: lens-OD outline, VA opening offset +2.875 in X, 2mm thick
+ translate([60,0,0]) difference(){ bz(95,61,2,0,0,0);
+   translate([2.875,0,0]) bz(84.4,56.6,3,0,0,-0.5); }
+}
 if(part=="front")front();
 else if(part=="back")translate([0,0,-PART_Z])back();
 else if(part=="led")translate([0,0,BOZ])rotate([180,0,0])translate([-LED_POS[0],-LED_POS[1],0])led();
 else if(part=="stand")stand();
 else if(part=="coupon")coupon();
 else if(part=="gauge")gauge();
+else if(part=="skeleton")skeleton();
 else{color("white")front();color("gray")back();color("white")led();
      color("green",0.4)translate([0,0,PFZ])bz(PCB_W,PCB_H,PCB_T,0,0,0);}
