@@ -17,7 +17,7 @@ module, and a wedge desk stand.
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
 | `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
-| `stl/skeleton_fit_gauges.stl` | Skeleton fit gauges, one flat plate: **A** speaker depth box, **B** lens-pocket / boss stack gauge, **C** window ring (see below). |
+| `stl/skeleton_fit_gauges.stl` | Skeleton fit gauges, one flat plate, 3 separate shells: **A** speaker depth box, **B** lens-pocket / boss stack gauge, **C** window ring on its own at `+Y 90` (see below). |
 
 ## Hardware
 
@@ -69,18 +69,20 @@ pinholes back. `BATT_EN=true` enables the battery bay (see below).
 
 `skeleton_fit_gauges.stl` (`part="skeleton"`) is **one flat plate** — no supports, no
 assembly — that pins down the three stack-up numbers the full case depends on. All
-three gauges sit on `Z = 0` (max height 12.9 mm):
+three gauges sit on `Z = 0` (max height 12.9 mm) and are **three separate shells**
+(A, B, C), plate footprint `190.5 x 137 mm` (fits a 250 x 210 bed):
 
 | Gauge | Position | What it measures | Target |
 |-------|----------|------------------|--------|
 | **A — speaker depth box** | `X -83 … -37` | Open box: outer `46 x 33 x 12.9`, internal pocket `40.6 x 28.1`, floor `2.4` | **Internal depth 10.5** (`12.9 - 2.4`). The real speaker must drop into the 40.6 x 28.1 pocket and sit **flush or just below** the top rim. |
 | **B — lens-pocket / boss stack gauge** | `X -18 … 18` | `36 x 22 x 2.6` plate with the `16 x 12` lens pocket cut to a **0.7 floor** (1.9 deep), plus a Ø7 boss whose **top is at 8.0** with a Ø2.6 pilot | Lens pocket floor **0.7**, boss top **8.0** (`0.7 + 7.3`). Check the ES3C40P lens drops 1.9 mm into the pocket and the boss reaches the module's back face. |
-| **C — window ring** | `X 12.5 … 107.5` | `95 x 61 x 2` ring (lens-OD outline) with the view-area opening `84.4 x 56.6` **offset +2.875 in X** | Opening **84.4 x 56.6**, offset **+2.875** from the ring centre (left wall 8.175, right wall 2.425, top/bottom 2.2). Lay the module on it and confirm the active area is centred in the frame. |
+| **C — window ring (separate)** | `X 12.5 … 107.5`, `Y 59.5 … 120.5` | `95 x 61 x 2` ring (lens-OD outline) with the view-area opening `84.4 x 56.6` **offset +2.875 in X** | Opening **84.4 x 56.6**, offset **+2.875** from the ring centre (left wall 8.175, right wall 2.425, top/bottom 2.2). Lay the module on it and confirm the active area is centred in the frame. |
 
-Notes: the ring's left (`+X`-offset) wall overlaps gauge B's base plate on the plate, so
-OpenSCAD unions the two into one shell — the ring opening itself (starting at
-`x = 20.675`) is untouched, and the pair still prints flat. Gauge B's Ø2.6 pilot cuts
-through the Ø7 boss from `Z 3.25` up, so the boss reads as a ring in section.
+Notes: the **ring C is a separate part** — it sits at `+Y 90` (wrapper
+`translate([60,90,0])`), so its lower edge is at `Y = 59.5`, clear of gauge B
+(`Y ≤ 11`) and outside the module envelope when the module is seated on B; A, B and
+C print as three independent shells. Gauge B's Ø2.6 pilot cuts through the Ø7 boss
+from `Z 3.25` up, so the boss reads as a ring in section.
 
 ## Case features (final v3)
 
@@ -151,7 +153,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
-| `skeleton_fit_gauges` | 11.31 |
+| `skeleton_fit_gauges` | 11.55 |
 
 If every file comes out at the same size (and the identical volume) the `-D part=`
 override did not take effect and the assembly preview was exported instead of the

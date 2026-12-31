@@ -120,7 +120,7 @@ module skeleton(){
             cz(7,5.4,12,0,2.6); cz(3.1,5,4,0,2.6); }
    cz(2.6,7,12,0,3.25); }
  // C WINDOW ring: lens-OD outline, VA opening offset +2.875 in X, 2mm thick
- translate([60,0,0]) difference(){ bz(95,61,2,0,0,0);
+ translate([60,90,0]) difference(){ bz(95,61,2,0,0,0);
    translate([2.875,0,0]) bz(84.4,56.6,3,0,0,-0.5); }
 }
 if(part=="front")front();
