@@ -11,7 +11,26 @@ through an **integrated 10 x 10 mm thin-wall window** in the back tub, fed by an
 > the 1.4 mm bezel skin at `Z 1.4` and stop **0.9 mm short** of seating. See
 > [Screw engagement](#screw-engagement-m3-x-20-only-fit-v4).
 
-## fit-v4 changes (branch `fix/es3c40p-fit-v3`, base `case-final-v2`)
+## fit-v5 changes (current, branch `fix/es3c40p-fit-v3`, base `case-final-v2`)
+
+| # | Change | Where |
+|---|--------|-------|
+| 1 | **Speaker pocket walls 2 mm shorter**: `SPK_ZH` 14.0 -> **12.0**, so the walls span `Z 15.7 … 27.7` (`BIZ-SPK_ZH … BIZ`) = **2.7 mm above** the seam (`PART_Z = 13`), and the wall rim now ends **flush with the lip band bottom** (`BIZ-12 = 15.7`). Only the 4 corner bosses reach below `15.7` | parameter block (`SPK_ZH`) |
+
+**The pocket depth is set by the lip band, not by the wall height.** Clear depth is
+`floor 27.7 - lip bottom 15.7 = 12.0 mm`, and the lips are a literal `BIZ-12 … BIZ-8` band
+in `spk_pocket()` — so shortening the walls changes **nothing** in the pocket: the 4 mm
+retainer lips (`15.7 … 19.7`), the 12.0 mm clear depth, the speaker back plane at `18.7`
+(1.0 mm inside the band) and the 12 mm wire slots are all as in fit-v4. What goes away is
+**2 mm of dead wall that used to hang 2 mm below the lips**, toward the front half.
+
+Re-rendered: `stl/back_tub.stl` (**36.8781 cm3**, 12104 triangles) only — the removed band
+is `364.5 mm3` (`104.45 mm2` bottom wall + `4 x 19.45 mm2` posts, x 2.0 mm).
+`stl/front_bezel.stl` (15.7303 cm3) and the other three STLs are **unchanged**. Walls,
+lips, floor, grille, bosses, counterbore seat, LED tube and membrane keep their fit-v4
+values (`15.7 / 15.7 … 19.7 / 27.7 / 20 holes / 8.9 … 27.7 / 24.1 / 9.9 … 27.8 / 0.8`).
+
+## fit-v4 changes (previous iteration — superseded by fit-v5 where they disagree)
 
 | # | Change | Where |
 |---|--------|-------|
@@ -22,7 +41,8 @@ through an **integrated 10 x 10 mm thin-wall window** in the back tub, fed by an
 | 5 | **Window border fix**: `OPEN_X = 83.82 + 0.4 = 84.22` (lens VA + 0.4 clearance) and the aperture is centred at `WIN_OFF = (WIN_L-WIN_R)/2 = -1.15` instead of `+2.875` (`WIN_L = 4.2`, `WIN_R = 6.5` = the measured black borders) | parameter block + `front()` window cut |
 
 Everything parametric simply followed `BIZ`: `SPK_ZH = 14.0` moves the pocket walls to
-`13.7 … 27.7` and the retainer lips to `15.7 … 19.7` (`BIZ-12 … BIZ-8`), the LED tube to
+`13.7 … 27.7` (fit-v5 later shortened them to `15.7 … 27.7`) and the retainer lips to
+`15.7 … 19.7` (`BIZ-12 … BIZ-8`), the LED tube to
 `9.9 … 27.8` with the 0.8 mm membrane at `28.5 … 29.3`, and the back bosses to
 `8.9 … 27.7` (18.8 mm tall). Window and aperture Y, USB port + shoulder seat, vents,
 battery bay, grille and tongue/groove are untouched.
@@ -55,7 +75,7 @@ byte-identical to `case-final-v2`.
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `stand`, `coupon`, `gauge` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
 | `stl/front_bezel.stl` | Front shell: **84.22 x 56.6 display window centred at `X = -1.15`** (`WIN_OFF`, X `-43.26 … +40.96`), 1.9 mm lens pocket (lens front recessed **0.7**), 12 x 5 mm rounded USB-C port on the **left short edge** (`Z 7.1 … 12.1`, centred at `USB_ZC = 9.6` = `0.7 + M`, fully in the front half) with a **13 x 6 x 1.2 mm USB overmold shoulder seat**, 4 **Ø9** screw bosses (tops at `Z 6.8`), each with a **top-loading M3 hex nut trap** (`Z 4.3 … 6.9`, open at the boss top — drop the nut in, the PCB caps it) and a **1.4 mm** bezel skin on the screw axis. |
-| `stl/back_tub.stl` | Rear shell: speaker pocket with **12.0 mm clear depth**, entirely inside the back tub (pocket walls `Z 13.7 … 27.7`, bottom wall + 2 x 2 side walls split by 12 mm wire slots, two **4 mm** retainer lips at `Z 15.7 … 19.7` that catch the speaker's back face), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane** (`Z 28.5 … 29.3`) fed by an internal **14 x 14 / 10 x 10 light-shield tube** (`Z 9.9 … 27.8`, **1.2 mm** above the PCB back), 4 **Ø9** screw bosses (`Z 8.9 … 27.7`) with **Ø7.0 x 6.0 mm counterbores for 6 mm heads** (head seat `Z 24.1`). |
+| `stl/back_tub.stl` | Rear shell: speaker pocket with **12.0 mm clear depth**, entirely inside the back tub (pocket walls `Z 15.7 … 27.7` — the rim is flush with the lip band bottom, **2.7 mm above the seam**, bottom wall + 2 x 2 side walls split by 12 mm wire slots, two **4 mm** retainer lips at `Z 15.7 … 19.7` that catch the speaker's back face), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane** (`Z 28.5 … 29.3`) fed by an internal **14 x 14 / 10 x 10 light-shield tube** (`Z 9.9 … 27.8`, **1.2 mm** above the PCB back), 4 **Ø9** screw bosses (`Z 8.9 … 27.7`) with **Ø7.0 x 6.0 mm counterbores for 6 mm heads** (head seat `Z 24.1`). |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, screw clearance and counterbore (`Ø7`). **Not regenerated in fit-v3 or fit-v4** — it still models the old **Ø2.6 self-tapping pilot** with a 3.2 mm deep counterbore and does **not** cover the nut trap, the USB shoulder seat or the 6.0 mm head seat; verify those on the printed bezel. |
 | `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
@@ -108,14 +128,15 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 | Parameter | Current value | Check |
 |-----------|---------------|-------|
 | `MODULE_T` | `8.0` | Lens front to PCB back face. Lens-pocket floor `0.7` → PCB back `PBZ = 8.7` / PCB front `PFZ = 7.1`; front boss tops `B1 = PFZ - 0.3 = 6.8`; back cavity floor `BIZ = 27.7`, rim `BOZ = 30.1` (with **`GAP = 19.0`**). |
-| `GAP` | `19.0` | Back cavity depth. `GAP` must keep `BIZ - SPK_ZH` **above** the seam `PART_Z = 13` (`27.7 - 14.0 = 13.7`): that is what keeps the whole speaker pocket inside the back tub. |
+| `GAP` | `19.0` | Back cavity depth. `GAP` must keep `BIZ - SPK_ZH` **above** the seam `PART_Z = 13` (`27.7 - 12.0 = 15.7`, i.e. **2.7 mm** of clearance, exactly the lip band bottom): that is what keeps the whole speaker pocket inside the back tub. The pocket **depth** is not affected — it is set by the lip band (`BIZ-12 … BIZ-8`), not by the wall height. |
 | `WIN_L` / `WIN_R` | `4.2` / `6.5` | **Measured black borders** left / right of the lit area on the real lens. The aperture is centred at `WIN_OFF = (WIN_L-WIN_R)/2 = -1.15` and is `OPEN_X = 83.82 + 0.4 = 84.22` wide (lens view area + 0.4 clearance). Re-measure these two numbers if the bezel still shows a border or clips pixels. |
 | `LED_POS` | `[15.9, 1.5]` (measured) | Status-LED centre on the PCB; it is also the centre of the integrated 10 x 10 mm glow window **and** of the 14 x 14 / 10 x 10 light-shield tube in the back tub. |
 | USB-C port position | left short edge, centred on `Y = 0`, `Z 7.1 … 12.1` → `USB_ZC = 9.6` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, centred at `USB_ZC`. `USB_ZC = 0.7 + M`, where **`M` = lens front → USB-C centre** — `9.6` is a placeholder; **measure `M` and update `USB_ZC`**. The port lies fully in the front half (top edge `0.9 mm` below the seam at `Z 13`), so the **left tongue is continuous** and the back wall is uncut there. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
-`SPK_POS` / `SPK` (speaker pocket) and `SPK_ZH` (pocket wall height, `14.0`) are worth
+`SPK_POS` / `SPK` (speaker pocket) and `SPK_ZH` (pocket wall height, `12.0` — it only sets
+how far the walls reach toward the front; the **depth** comes from the lip band) are worth
 a quick caliper check too, as are `PCB_W` / `PCB_H`. **`SPK_LIP` is unused since
 fit-v3** — the retainer lips are a literal `Z = BIZ-12 … BIZ-8` band in `spk_pocket()`.
 
@@ -258,25 +279,30 @@ engagement is on the nut's own thread, so there is no self-tapping torque to fig
   on the short (`±x`) walls and the rim there is uninterrupted.
 * **Speaker pocket (rear shell, rel `SPK_POS`), cone-down — 12.0 mm clear depth, now
   entirely inside the back tub (fit-v4).** The speaker sits on the floor with its **cone
-  facing the floor**; the pocket walls span `Z 13.7 … 27.7` (`BIZ-SPK_ZH … BIZ`,
-  `SPK_ZH = 14.0`). Walls are 2.5 mm thick: a bottom wall plus two side walls per side,
+  facing the floor**; the pocket walls span `Z 15.7 … 27.7` (`BIZ-SPK_ZH … BIZ`,
+  `SPK_ZH = 12.0`) and in fit-v5 end **flush with the lip band bottom** (`BIZ-12 = 15.7`).
+  Walls are 2.5 mm thick: a bottom wall plus two side walls per side,
   each side wall split by a **12 mm wire slot centred on the speaker**. The **two
   retainer lips sit at the open (front) end** of the pocket — `42 x 4.5`,
   `Z 15.7 … 19.7`, a **literal 4 mm band** `rrect(42,4.5,1.5, BIZ-12, BIZ-8)` (`SPK_LIP`
   is unused since fit-v3) — one on each long side (`y = ±9.75` rel, both overhanging
   **inward**), and **catch the speaker's back face**. They are part of the pocket walls,
   **not fused to the floor**: the band between the lips and the floor (`Z 19.7 … 27.7`)
-  is completely clear — that is the **12.0 mm clear depth** (probed: pocket walls
-  `13.70`, lip band `15.70 … 19.70`, clear depth `12.0`, floor `27.7`). Their inner edges
+  is completely clear — that is the **12.0 mm clear depth**, which is set by the **lip
+  band** and **not** by the wall height (`floor 27.7 - lip bottom 15.7 = 12.0`, probed:
+  pocket walls `15.70`, lip band `15.70 … 19.70`, clear depth `12.0`, floor `27.7`; the
+  wall bottom and the lip bottom are the same `15.70` — no unsupported ledge). Their inner edges
   are 15.0 mm apart against the 28.1 mm speaker, so each lip overhangs the speaker rim by
   ~6.5 mm per side; the 12 mm wire slots (rel `y = ±6`) stay uncovered and were probed
   **0/0 solid** (open `y -6 … +6`).
-  **Fit-v4 lifted the whole pocket clear of the seam:** with `GAP = 19.0` the walls start
-  at `Z 13.7`, i.e. **0.7 mm above** the seam plane `PART_Z = 13` (fit-v3 had them
-  protruding 2.3 mm into the front bezel), so the back tub can be printed, test-fitted and
-  measured without any part of the pocket reaching into the front half. Probed: **no
-  pocket material below the seam** (35 XY samples x `Z 13.05 / 13.3 / 13.6`, all empty);
-  the only things below the seam are the 4 corner bosses (`8.9`).
+  **fit-v4 lifted the whole pocket clear of the seam, fit-v5 doubled the margin:** with
+  `GAP = 19.0` and `SPK_ZH = 12.0` the walls start at `Z 15.7`, i.e. **2.7 mm above** the
+  seam plane `PART_Z = 13` — exactly the lip band bottom, so no wall hangs below the lips
+  (fit-v4 was `13.7`, 0.7 mm clear; fit-v3 had them protruding 2.3 mm into the front
+  bezel). The back tub can therefore be printed, test-fitted and measured without any part
+  of the pocket reaching into the front half. Probed: **no pocket material below `15.7`**
+  (35 XY samples x `Z 13.05 / 13.3 / 14.0 / 15.0 / 15.6`, all empty); the only things
+  below the seam are the 4 corner bosses (`8.9`).
   Retention: a speaker whose back face lands inside the 4 mm lip band is positively held,
   i.e. a **speaker height of 8.0 … 12.0 mm** (measured from the floor up) — a 9.0 mm
   speaker has its back plane at `Z 18.7`, which lies **1.0 mm inside** the band
@@ -349,10 +375,20 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | Part | Volume (cm3) |
 |------|--------------|
 | `front_bezel` | 15.73 |
-| `back_tub` | 37.23 |
+| `back_tub` | 36.88 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
+
+fit-v5 measured: **`back_tub` 36.8781 cm3** (12104 triangles, same facet count as fit-v4) —
+`-0.3528` vs fit-v4 against `-0.3645` predicted (`104.45 mm2` bottom wall + `4 x 19.45 mm2`
+posts = `182.25 mm2` of wall footprint x 2.0 mm); the `11.7 mm3` residual (3 % of the
+delta) is STL tessellation. Probed on the new tub: wall bottom **and** lip bottom `15.70`
+(flush, no unsupported ledge, 2.7 mm above the seam), lip band `15.70 … 19.70`, clear
+depth `12.0`, floor `27.7`, speaker back plane `18.7` (1.0 mm overlap), wire slots `0/0`,
+grille `20/20`, back bosses `8.9 … 27.7`, counterbore seat `24.1`, LED tube `9.9 … 27.8`,
+membrane `0.8`. `front_bezel.stl` (15.7303 cm3) and the three other STLs are **not**
+re-rendered and are byte-identical to fit-v4.
 
 fit-v4 measured: **`front_bezel` 15.7303 cm3** (4732 triangles) and **`back_tub`
 37.2309 cm3** (12104 triangles); `desk_stand`, `fit_test_coupon` and

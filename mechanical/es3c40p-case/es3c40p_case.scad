@@ -16,7 +16,7 @@ USB_ZC=9.6;                      // = 0.7 + M  (M = lens-front to USB-C centre; 
                                  // so the left tongue stays continuous
 LED_POS=[15.9,1.5];              // measured LED centre
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
-SPK_ZH=14.0;                             // speaker pocket walls: BIZ-SPK_ZH (=13.7) .. BIZ (=27.7)
+SPK_ZH=12.0;                             // speaker pocket walls: BIZ-SPK_ZH (=15.7) .. BIZ (=27.7) = lip band bottom
 SPK_LIP=2.0;                             // UNUSED since fit-v3: the two retainer lips are now a literal
                                          // 4 mm band (BIZ-12 .. BIZ-8 = 15.7..19.7), see spk_pocket()
 BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess + 2x dia3.5 zip holes
