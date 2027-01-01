@@ -1,16 +1,20 @@
 /* ES3C40P desk-clock case — set part, F6 render, F7 export STL. Print coupon FIRST. */
-part = "front";   // front | back | led | stand | coupon | assembly
+part = "front";   // front | back | stand | coupon | gauge | assembly
 $fn = 64;
 PCB_W=112.21; PCB_H=61.04; PCB_T=1.6;
 HOLE_DX=104.21; HOLE_DY=53.04;   // VERIFY: holes 4mm from each edge
-MODULE_T=11.45;                  // lens front->PCB back worst case; if coupon gaps, set 6.0
+MODULE_T=7.3;                    // lens front->PCB back, measured (gauge B: boss top 0.7+7.3=8.0)
 CLR=0.30; WALL=2.4; FRONT_T=2.6; BACK_T=2.4; R_OUT=6;
-POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.8; OPEN_Y=57.0;
-GAP=12.45; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
-LED_POS=[13.9,-4.5];             // VERIFY
+POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.4; OPEN_Y=56.6;
+GAP=16.0; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
+USB_ZC=9.6;                      // = 0.7 + M  (M = lens-front to USB-C centre; UPDATE if user supplies M)
+                                 // port is centred at USB_ZC and lies FULLY below the seam (PART_Z=13),
+                                 // so the left tongue stays continuous
+LED_POS=[15.9,1.5];              // measured LED centre
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
-SPK_ZH=9.0;                              // speaker pocket wall height: BIZ-SPK_ZH (=15.6) .. BIZ
-SPK_LIP=2.0;                             // lips at the OPEN end: BIZ-SPK_ZH (=15.6) .. +SPK_LIP (=17.6)
+SPK_ZH=12.5;                             // speaker pocket walls: BIZ-SPK_ZH (=11.5) .. BIZ (=24.0)
+SPK_LIP=2.0;                             // lips at the OPEN end: BIZ-SPK_ZH (=11.5) .. +SPK_LIP (=13.5)
+                                         // -> 10.5 mm clear depth floor-to-lip for the speaker
 BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess + 2x dia3.5 zip holes
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
@@ -25,7 +29,7 @@ HX=HOLE_DX/2; HY=HOLE_DY/2;
 module rrect(w,h,r,z0,z1){translate([0,0,z0])linear_extrude(z1-z0)offset(r=r)offset(r=-r)square([w,h],center=true);}
 module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
-module usb(){ translate([-OW/2,0,13]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
+module usb(){ translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
 module front(){
  difference(){
@@ -34,15 +38,18 @@ module front(){
     rrect(OW,OH,R_OUT,0,PART_Z);
     rrect(IW,IH,3.6,FRONT_T,PART_Z+1);
     rrect(94.57+2*POCKET_CLR,60.88+2*POCKET_CLR,2.5,LFZ,FRONT_T+0.01);
-    rrect(OPEN_X,OPEN_Y,1.5,-0.5,LFZ+0.01);
+    translate([2.875, 0, 0]) rrect(OPEN_X, OPEN_Y, 1.5, -0.5, LFZ+0.01);
     if(BTN_EN)for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
    }
    corners()cz(BOSS_D,B1-FRONT_T,0,0,FRONT_T);
    difference(){rrect(IW+2*TONGUE_W,IH+2*TONGUE_W,4.2,PART_Z,PART_Z+TONGUE_H);
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }
-  corners()cz(PILOT,7,0,0,B1-7+0.01);
-  usb();                  // OUTER: cuts the rim AND the tongue (connector straddles the seam)
+  corners()cz(PILOT,B1-FRONT_T+0.01,0,0,FRONT_T);  // pilot stays INSIDE the boss: a fixed 7 mm
+                                       // pilot started at B1-7 = -0.89 once MODULE_T dropped to 7.3
+                                       // and pierced 4x dia2.6 holes in the bezel face
+  usb();                  // OUTER: USB-C port, fully in the FRONT half (Z USB_ZC+-2.5 = 7.1..12.1,
+                          //        top edge 0.9 below the seam) -> the left tongue stays continuous
  }}
 module back(){
  difference(){
@@ -52,14 +59,20 @@ module back(){
     rrect(IW+0.2,IH+0.2,3.6,PART_Z-0.01,BIZ);
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
-    usb();
-    for(vx=[-45,-33,-21,5,15])bz(8,8,2.2,vx,-OH/2,15);
+    usb();                 // no-op now: the port sits at Z 7.1..12.1, below the seam at PART_Z=13,
+                           // kept so the port position has a single definition for both halves
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
-    translate(LED_POS)bz(LED_HOLE,LED_HOLE,BACK_T+1,0,0,BIZ-0.5);
+    translate(LED_POS)bz(10,10,1.6,0,0,BOZ-0.8);   // glow window, OUTER recess (0.8 deep)
+    translate(LED_POS)bz(10,10,1.6,0,0,BIZ-0.8);   // glow window, INNER recess (0.8 deep)
+                                                   // -> 0.8 mm membrane at BIZ+0.8 .. BOZ-0.8
    }
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
    spk_pocket();
+   translate(LED_POS) difference(){                // LED light-shield TUBE 14x14 outer / 10x10 inner:
+     rrect(14,14,1, 8.2, BIZ+0.1);                 // Z 8.2..24.1 = 0.2 above the PCB back (8.0), fused
+     rrect(10,10,1, 8.1, BIZ+0.2);                 // 0.1 into the floor (BIZ=24.0); inner 10x10 lines
+   }                                               // up with the glow-window bore -> continuous path
   }
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
   translate(SPK_POS)for(gx=[-16:8:16])for(gy=[-10,-3,3,10])
@@ -78,16 +91,6 @@ module spk_pocket(){
   translate([0,-9.75,0]) rrect(42,4.5,1.5, BIZ-SPK_ZH, BIZ-SPK_ZH+SPK_LIP);
  }
 }
-module led(){
- difference(){
-  union(){
-   translate(LED_POS)rrect(LED_PLATE,LED_PLATE,1,BIZ,BOZ);
-   translate(LED_POS)rrect(LED_FLANGE,LED_FLANGE,1.5,BIZ-1.2,BIZ);
-   translate(LED_POS)difference(){rrect(WIN+2*TUN,WIN+2*TUN,1,PBZ+0.5,BIZ-1.2);
-                                  rrect(WIN,WIN,0.5,PBZ+0.4,BIZ-1.1);}
-  }
-  translate(LED_POS)rrect(WIN,WIN,0.5,BIZ-0.01,BOZ-WIN_T);
- }}
 module stand(){
  difference(){
   bz(110,50,32,0,0,0);
@@ -113,9 +116,8 @@ module gauge(){
 }
 if(part=="front")front();
 else if(part=="back")translate([0,0,-PART_Z])back();
-else if(part=="led")translate([0,0,BOZ])rotate([180,0,0])translate([-LED_POS[0],-LED_POS[1],0])led();
 else if(part=="stand")stand();
 else if(part=="coupon")coupon();
 else if(part=="gauge")gauge();
-else{color("white")front();color("gray")back();color("white")led();
+else{color("white")front();color("gray")back();
      color("green",0.4)translate([0,0,PFZ])bz(PCB_W,PCB_H,PCB_T,0,0,0);}
