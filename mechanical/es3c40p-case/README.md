@@ -2,12 +2,37 @@
 
 Parametric OpenSCAD enclosure for the **ES3C40P 4.0" landscape display** on the
 ChronoLink / WifiClock v4 mainboard (PCB 112.21 x 61.04 mm, 1.6 mm thick).
-Two-piece shell held together by 4 screws through the PCB into **slide-in M3 hex nut
-traps** in the front bosses, and a wedge desk stand. The status LED glows through an
-**integrated 10 x 10 mm thin-wall window** in the back tub, fed by an internal
+Two-piece shell held together by 4 **M3x20** screws through the PCB into **top-loading
+M3 hex nut traps** in the front bosses, and a wedge desk stand. The status LED glows
+through an **integrated 10 x 10 mm thin-wall window** in the back tub, fed by an internal
 **14 x 14 / 10 x 10 light-shield tube** (no separate LED part).
 
-## fit-v3 changes (branch `fix/es3c40p-fit-v3`, base `case-final-v2`)
+> **M3x20 screws ONLY.** The head seat is at `Z 24.1`; an M3x25 would run its tip into
+> the 1.4 mm bezel skin at `Z 1.4` and stop **0.9 mm short** of seating. See
+> [Screw engagement](#screw-engagement-m3-x-20-only-fit-v4).
+
+## fit-v4 changes (branch `fix/es3c40p-fit-v3`, base `case-final-v2`)
+
+| # | Change | Where |
+|---|--------|-------|
+| 1 | **Speaker pocket fully inside the back tub**: `GAP` 16.0 -> **19.0** (`BIZ 24.7 -> 27.7`, `BOZ 27.1 -> 30.1`). The pocket walls now start at `BIZ-SPK_ZH = 13.7`, i.e. **0.7 mm above the seam** (`PART_Z = 13`); in fit-v3 they stuck 2.3 mm out into the front bezel | parameter block (`GAP`) |
+| 2 | **Deep head seat for M3x20**: `CBORE_DP` 3.2 -> **6.0** (`= BOZ - 24.1`), so the Ø7.0 counterbore runs `Z 24.1 … 30.1` and the head seats **6.0 mm below the back surface** | `back()` counterbore (`BOZ-CBORE_DP`) |
+| 3 | **Top-loading nut traps, no side slot**: the hex pocket is `Z 4.3 … 6.9`, **open at the boss top** (`6.8`) — drop the nut in from the cavity, the PCB caps it. `NUT_H` is **unused** since fit-v4 | `module nut_boss()` |
+| 4 | **Bezel skin 1.4 mm**: the Ø3.4 clearance now also passes through the 2.6 mm bezel plate down to `Z 1.4` (it was solid to `2.6`), so an M3x25 bottoms out at `Z 1.4` | `front()` inner difference (`corners() cz(SCREW, …)`) |
+| 5 | **Window border fix**: `OPEN_X = 83.82 + 0.4 = 84.22` (lens VA + 0.4 clearance) and the aperture is centred at `WIN_OFF = (WIN_L-WIN_R)/2 = -1.15` instead of `+2.875` (`WIN_L = 4.2`, `WIN_R = 6.5` = the measured black borders) | parameter block + `front()` window cut |
+
+Everything parametric simply followed `BIZ`: `SPK_ZH = 14.0` moves the pocket walls to
+`13.7 … 27.7` and the retainer lips to `15.7 … 19.7` (`BIZ-12 … BIZ-8`), the LED tube to
+`9.9 … 27.8` with the 0.8 mm membrane at `28.5 … 29.3`, and the back bosses to
+`8.9 … 27.7` (18.8 mm tall). Window and aperture Y, USB port + shoulder seat, vents,
+battery bay, grille and tongue/groove are untouched.
+
+Re-rendered: `stl/front_bezel.stl` (**15.7303 cm3**) and `stl/back_tub.stl`
+(**37.2309 cm3**) only. `desk_stand`, `fit_test_coupon` and `hole_pattern_gauge` are
+byte-identical to `case-final-v2`. Derived values with `GAP = 19.0`: `LFZ 0.7`,
+`PBZ 8.7`, `PFZ 7.1`, `B1 6.8`, `B2 8.9`, **`BIZ 27.7`**, **`BOZ 30.1`**.
+
+## fit-v3 changes (previous iteration — superseded by fit-v4 where they disagree)
 
 | # | Change | Where |
 |---|--------|-------|
@@ -29,24 +54,29 @@ byte-identical to `case-final-v2`.
 |------|---------|
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `stand`, `coupon`, `gauge` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
-| `stl/front_bezel.stl` | Front shell: **84.4 x 56.6 display window offset +2.875 mm in X**, 1.9 mm lens pocket (lens front recessed **0.7**), 12 x 5 mm rounded USB-C port on the **left short edge** (`Z 7.1 … 12.1`, centred at `USB_ZC = 9.6` = `0.7 + M`, fully in the front half) with a **13 x 6 x 1.2 mm USB overmold shoulder seat**, 4 **Ø9** screw bosses (tops at `Z 6.8`), each with a **slide-in M3 hex nut trap** (`Z 3.9 … 6.4`, 6.7 mm slot open to the case interior). |
-| `stl/back_tub.stl` | Rear shell: speaker pocket with **12.0 mm clear depth** (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two **4 mm** retainer lips at `Z 12.7 … 16.7` that catch the speaker's back face), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane** fed by an internal **14 x 14 / 10 x 10 light-shield tube** (`Z 9.9 … 24.8`, **1.2 mm** above the PCB back), 4 **Ø9** screw bosses with **Ø7.0 x 3.2 mm counterbores for 6 mm heads** (head seat `Z 23.9`). |
+| `stl/front_bezel.stl` | Front shell: **84.22 x 56.6 display window centred at `X = -1.15`** (`WIN_OFF`, X `-43.26 … +40.96`), 1.9 mm lens pocket (lens front recessed **0.7**), 12 x 5 mm rounded USB-C port on the **left short edge** (`Z 7.1 … 12.1`, centred at `USB_ZC = 9.6` = `0.7 + M`, fully in the front half) with a **13 x 6 x 1.2 mm USB overmold shoulder seat**, 4 **Ø9** screw bosses (tops at `Z 6.8`), each with a **top-loading M3 hex nut trap** (`Z 4.3 … 6.9`, open at the boss top — drop the nut in, the PCB caps it) and a **1.4 mm** bezel skin on the screw axis. |
+| `stl/back_tub.stl` | Rear shell: speaker pocket with **12.0 mm clear depth**, entirely inside the back tub (pocket walls `Z 13.7 … 27.7`, bottom wall + 2 x 2 side walls split by 12 mm wire slots, two **4 mm** retainer lips at `Z 15.7 … 19.7` that catch the speaker's back face), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane** (`Z 28.5 … 29.3`) fed by an internal **14 x 14 / 10 x 10 light-shield tube** (`Z 9.9 … 27.8`, **1.2 mm** above the PCB back), 4 **Ø9** screw bosses (`Z 8.9 … 27.7`) with **Ø7.0 x 6.0 mm counterbores for 6 mm heads** (head seat `Z 24.1`). |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
-| `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, screw clearance and counterbore (`Ø7`). **Not regenerated in fit-v3** — it still models the old **Ø2.6 self-tapping pilot** and does **not** cover the new nut trap or the USB shoulder seat; verify those on the printed bezel. |
+| `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, screw clearance and counterbore (`Ø7`). **Not regenerated in fit-v3 or fit-v4** — it still models the old **Ø2.6 self-tapping pilot** with a 3.2 mm deep counterbore and does **not** cover the nut trap, the USB shoulder seat or the 6.0 mm head seat; verify those on the printed bezel. |
 | `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
 
 ## Hardware
 
-* **4x M3x20 screws** — inserted from the back: they pass through the **back bosses**
-  (Ø3.4 mm clearance, **Ø7.0 x 3.2 mm counterbore** for the head), through the **PCB
-  mounting holes**, and thread into **4x M3 hex nuts** trapped in the **front bosses**.
-  The front bosses no longer self-tap — **`PILOT` is unused** (see
-  [Front nut traps](#front-nut-traps--screw-engagement-fit-v3)).
-* **4x M3 hex nuts** — standard 5.5 mm across-flats, 2.4 mm thick. They slide into the
-  front bosses from the case interior; **tape over the side slot while assembling** so
-  a nut cannot drop out before the screw catches it.
-* **Screw heads: max 6 mm dia** (Ø7.0 counterbore). Head seat is at `Z 23.9`, so the
-  heads finish **3.2 mm below the back surface** — a normal pan/button/socket head sits
+* **4x M3x20 screws — M3x20 ONLY, nothing longer** — inserted from the back: they pass
+  through the **back bosses** (Ø3.4 mm clearance, **Ø7.0 x 6.0 mm counterbore** for the
+  head), through the **PCB mounting holes**, and thread into **4x M3 hex nuts** trapped
+  in the **front bosses**. The front bosses no longer self-tap — **`PILOT` is unused**
+  (see [Screw engagement](#screw-engagement-m3-x-20-only-fit-v4)).
+  **Do not substitute M3x25**: with the seat at `Z 24.1` its tip reaches `Z -0.9` and it
+  bottoms out on the **1.4 mm bezel skin** at `Z 1.4`, leaving the head **0.9 mm proud**
+  of the counterbore floor.
+* **4x M3 hex nuts** — standard 5.5 mm across-flats, 2.4 mm thick. They are **dropped
+  into the top of the front bosses** from the case interior (there is **no side slot**
+  any more) and sit on the trap floor; the PCB, sandwiched by the two shells, **caps
+  them** so they cannot climb out. Fit the nuts before the module, and hold them with
+  tweezers while driving the screw.
+* **Screw heads: max 6 mm dia** (Ø7.0 counterbore). Head seat is at `Z 24.1`, so the
+  heads finish **6.0 mm below the back surface** — a normal pan/button/socket head sits
   flush inside the counterbore; a countersunk head would not seat on the flat floor.
 * Boss pattern: `HOLE_DX = 104.21`, `HOLE_DY = 53.04` (i.e. 4 mm in from each PCB edge).
 * Nothing else is needed: the PCB is clamped between the two shells, the status LED
@@ -65,7 +95,8 @@ byte-identical to `case-final-v2`.
   report. Test-fit the coupon against the real display module and an M3 screw
   before committing to the ~4 h full print.
 * The skeleton fit gauges that pinned down the stack-up (lens-pocket floor 0.7,
-  84.4 x 56.6 opening at +2.875, speaker pocket depth) have been **consumed into the
+  84.4 x 56.6 view area at +2.875 — **superseded in fit-v4** by the black-border
+  aperture `84.22 x 56.6 @ -1.15` — and the speaker pocket depth) have been **consumed into the
   production model** — the gauge plate itself was removed from the model (see
   "Measured stack-up" below). fit-v3 re-cut the speaker pocket to **12.0 mm clear
   depth** and moved the boss top to `8.7` (`MODULE_T = 8.0`).
@@ -76,7 +107,9 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 
 | Parameter | Current value | Check |
 |-----------|---------------|-------|
-| `MODULE_T` | `8.0` | Lens front to PCB back face. Lens-pocket floor `0.7` → PCB back `PBZ = 8.7` / PCB front `PFZ = 7.1`; front boss tops `B1 = PFZ - 0.3 = 6.8`; back cavity floor `BIZ = 24.7`, rim `BOZ = 27.1` (with `GAP = 16.0` unchanged). |
+| `MODULE_T` | `8.0` | Lens front to PCB back face. Lens-pocket floor `0.7` → PCB back `PBZ = 8.7` / PCB front `PFZ = 7.1`; front boss tops `B1 = PFZ - 0.3 = 6.8`; back cavity floor `BIZ = 27.7`, rim `BOZ = 30.1` (with **`GAP = 19.0`**). |
+| `GAP` | `19.0` | Back cavity depth. `GAP` must keep `BIZ - SPK_ZH` **above** the seam `PART_Z = 13` (`27.7 - 14.0 = 13.7`): that is what keeps the whole speaker pocket inside the back tub. |
+| `WIN_L` / `WIN_R` | `4.2` / `6.5` | **Measured black borders** left / right of the lit area on the real lens. The aperture is centred at `WIN_OFF = (WIN_L-WIN_R)/2 = -1.15` and is `OPEN_X = 83.82 + 0.4 = 84.22` wide (lens view area + 0.4 clearance). Re-measure these two numbers if the bezel still shows a border or clips pixels. |
 | `LED_POS` | `[15.9, 1.5]` (measured) | Status-LED centre on the PCB; it is also the centre of the integrated 10 x 10 mm glow window **and** of the 14 x 14 / 10 x 10 light-shield tube in the back tub. |
 | USB-C port position | left short edge, centred on `Y = 0`, `Z 7.1 … 12.1` → `USB_ZC = 9.6` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, centred at `USB_ZC`. `USB_ZC = 0.7 + M`, where **`M` = lens front → USB-C centre** — `9.6` is a placeholder; **measure `M` and update `USB_ZC`**. The port lies fully in the front half (top edge `0.9 mm` below the seam at `Z 13`), so the **left tongue is continuous** and the back wall is uncut there. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
@@ -104,67 +137,80 @@ removed from `stl/`. Both are still in git history if they are ever needed again
 
 | Measurement | Value | Where it now lives |
 |-------------|-------|--------------------|
-| Speaker depth | **12.0** clear (lip band `Z 12.7 … 16.7`, pocket floor `24.7`) | `spk_pocket()` lips: `rrect(42,4.5,1.5, BIZ-12, BIZ-8)` (literal, `SPK_LIP` unused) |
+| Speaker depth | **12.0** clear (lip band `Z 15.7 … 19.7`, pocket floor `27.7`) | `spk_pocket()` lips: `rrect(42,4.5,1.5, BIZ-12, BIZ-8)` (literal, `SPK_LIP` unused) |
 | Lens-pocket floor | **0.7** (1.9 deep) | `FRONT_T = 2.6` - `POCKET_D = 1.9` |
 | PCB back / front face | **8.7** (`PBZ`) / **7.1** (`PFZ`) | `LFZ + MODULE_T` = `0.7 + 8.0` |
 | Front boss top | **6.8** (`B1`) | `PFZ - 0.3` |
-| View-area opening | **84.4 x 56.6**, offset **+2.875** in X | `OPEN_X`, `OPEN_Y`, `translate([2.875,0,0])` in `front()` |
+| View area (gauge C) | **84.4 x 56.6**, offset **+2.875** in X | superseded by the measured black borders — see next row |
+| Bezel aperture (fit-v4) | **84.22 x 56.6** at **`X = -1.15`** (X `-43.26 … +40.96`) | `OPEN_X = 83.82+0.4`, `WIN_OFF = (WIN_L-WIN_R)/2`, `translate([WIN_OFF,0,0])` in `front()` |
+| Black borders on the lens | **4.2** (left) / **6.5** (right) of the `94.57` module outline | `WIN_L`, `WIN_R` |
 | Status-LED centre | **15.9, 1.5** | `LED_POS` |
 
-### Front nut traps + screw engagement (fit-v3)
+### Screw engagement: M3 x 20 ONLY (fit-v4)
 
-The front bosses no longer self-tap: the pilot difference line is **gone** and
-`PILOT` is **unused** (the parameter is kept only so the old names stay documented).
-`module nut_boss()` replaces it and is instanced once per corner
-(`corners() nut_boss();` in the front union):
+The front bosses no longer self-tap: the pilot difference line is **gone** and `PILOT`
+is **unused** (the parameter is kept only so the old names stay documented).
+`module nut_boss()` is instanced once per corner (`corners() nut_boss();` in the front
+union) and is now a **top-loading** trap — the fit-v3 slide-in channel and its 6.7 mm
+side slot are gone:
+
+```openscad
+module nut_boss(){
+ difference(){
+  cz(BOSS_D, B1-FRONT_T, 0,0, FRONT_T);
+  cz(SCREW, B1+0.5-1.4, 0,0, 1.4);                 // clearance Z 1.4..7.3, bezel skin 1.4
+  translate([0,0,B1-2.5]) rotate([0,0,30]) cylinder(d=6.6, h=2.6, $fn=6); // AF 5.72, open top
+ }
+}
+```
 
 * **Ø9 boss**, `Z 2.6 … 6.8` (`FRONT_T` → `B1`), fused to the bezel face,
-* **Ø3.4 through clearance** (`SCREW`), `Z 2.1 … 7.3`, so the bezel face stays solid
-  (probed: solid at `Z 0.05 / 0.5 / 1.0 / 2.0 / 2.5 / 2.58` on the boss axis),
-* **M3 nut pocket** `Z 3.9 … 6.4` (`B1 - 2.9`, height `NUT_H = 2.5`):
-  `rotate([0,0,30]) cylinder(d=6.6, h=NUT_H, $fn=6)` (5.72 mm across flats / 6.6 across
-  corners) plus **`translate([-6,-3.35,0]) cube([12,6.7,NUT_H])`** — a **6.7 mm wide
-  slide-in channel** cut straight through the boss along X. The hex pocket is inscribed
-  in that slot, so the effective trap is the channel: a **standard M3 hex nut
-  (5.5 mm AF, 2.4 mm thick)** is dropped into the case interior and **slid sideways
-  onto the screw axis**. It is captured axially by the 2.5 mm band (0.1 mm play) and
-  radially by the 1.15 mm boss stubs left on both ±Y sides (`±3.35`), and the screw
-  clamps it so it cannot turn.
-* **Nothing reaches the outside:** these cuts are applied **inside `module nut_boss()`**,
-  i.e. only to boss material — the shell walls they overlap are untouched. Probed: the
-  outer skin is the **full 2.4 mm wall** everywhere along the corner arc across the
-  whole trap band (`Z 3.95 / 4.60 / 5.50 / 6.35`, `y 23.4 … 30.1`: minimum skin
-  2.40 mm, and `45 … 59` X-scan at `y = 26.52, Z = 5.0` shows the wall solid only from
-  `x 56.45` outward) — no pinholes, nothing visible outside.
-* **Top land 0.4 mm** above the trap (`6.40 → 6.80`) — the nut cannot climb out while
-  tightening, and the trap is open toward the cavity so it can be slid in.
+* **hex pocket** `Z 4.3 … 6.9` (`B1-2.5`, height `2.6`), **5.72 mm across flats / 6.6
+  across corners**. It reaches `0.1 mm` **above** the boss top `6.8`, so the trap is
+  **open at the top**: a **standard M3 hex nut (5.5 mm AF, 2.4 mm thick)** is **dropped
+  in from the case interior** and lands on the trap floor. The PCB caps the pocket, so
+  the nut cannot climb out while the screw is driven. **`NUT_H` is unused since
+  fit-v4** (it only documents the 2.4 mm nut + 0.1 mm play).
+* **trap floor 1.7 mm** (`Z 2.6 … 4.3`): the boss material under the nut, sitting on the
+  2.6 mm bezel plate,
+* **bezel skin 1.4 mm**: the Ø3.4 screw clearance runs `Z 1.4 … 7.3` and is cut **twice**
+  — inside `nut_boss()` (boss material only) **and** by
+  `corners() cz(SCREW, PART_Z-1.4+1, 0,0, 1.4)` in the `front()` inner difference,
+  because the 2.6 mm bezel plate is a separate solid that `nut_boss()`'s own difference
+  cannot reach. That second cut is what makes the skin `1.4` instead of `2.6`.
+* **no side slot:** every cut is radial and stays inside the Ø9 boss, so the boss OD is
+  solid all the way round the nut band and no wall is broken through.
+* **Nothing reaches the outside:** no cut is applied to the shell walls, so the outer
+  skin stays the full 2.4 mm wall everywhere (the fit-v3 probe found a 2.40 mm minimum
+  skin along the corner arc; fit-v4 removes material only inside the Ø9 boss, and the
+  boss OD is probed solid at every azimuth in the band — **no side slot**).
 
-Probed on the rendered `front_bezel.stl` (`+x/+y` corner, mirrored on all four):
-solid `0 … 3.90`, trap empty `3.90 … 6.40`, top land solid `6.40 … 6.80` (Z-scan at
-0.05 steps, solid resumes at `6.45`); trap **6.70 wide in Y** (empty `y 23.20 … 29.90`,
-solid from `22.05` and `29.90` = the 1.15 mm boss stubs); **open toward the cavity** —
-X-scan at `y = 26.52, Z = 5.0` is empty from the cavity right up to `x 56.45` (the
-untouched inner wall face, nominal `56.405`) and solid from there to the outer face
-`58.805`; below the trap at `Z 3.50` the boss is solid `47.65 … 50.45`, Ø3.4 clearance
-`50.45 … 53.85`, solid `53.85 … 58.80`.
+Probed on the rendered `front_bezel.stl` (**all four corners**): bezel face solid on the
+screw axis `Z 0 … 1.40`, **Ø3.4 clearance empty from `1.40` up** (so an M3x25 stops at
+`Z 1.4`), hex band **empty `4.3 … 6.9`** and **open at the boss top** (empty at `6.75`
+inside the hex, boss OD solid at `6.75`, empty again at `6.9`), hex floor `4.30`
+(= boss-side trap floor **1.70**), **AF 5.716** / **6.600 across corners**, boss OD
+**solid at 12/12 points** around the band at `Z 5.0` and `Z 6.0` (**no side slot**),
+front boss top `6.80`.
 
-**Screw engagement (M3 x 20):**
+**Screw engagement — M3 x 20 ONLY:**
 
 | Z (model) | Feature | Note |
 |-----------|---------|------|
-| `27.1` | back tub outer face | screw entry |
-| `23.9 … 27.1` | Ø7.0 counterbore (`CBORE_DP = 3.2`) | **head seat at `Z 23.9`**, 6 mm heads sit flush |
-| `8.90 … 24.70` | back boss (Ø9), Ø3.4 clearance | 15.8 mm long (`B2 = PBZ+0.2`) |
+| `30.1` | back tub outer face (`BOZ`) | screw entry |
+| `24.1 … 30.1` | Ø7.0 counterbore, **`CBORE_DP = 6.0`** (`= BOZ - 24.1`) | **head seat at `Z 24.1`** — 6.0 mm below the outer face; shoulder ring 1.8 mm, boss wall 1.0 mm |
+| `8.90 … 27.7` | back boss (Ø9), Ø3.4 clearance | 18.8 mm long (`B2 = PBZ+0.2` … `BIZ`) |
 | `8.70` | PCB back face | PCB `1.6` thick → front face `7.1` |
-| `6.80` | front boss top (`B1`) | |
-| `6.40 … 3.90` | **hex nut band (2.5 mm)** | all of the nut's 2.4 mm thickness is engaged |
-| **`3.90`** | **screw tip** (`23.9 - 20.0`) | exactly at the trap floor `Z 3.90` — the full 2.5 mm band, i.e. all 2.4 mm of nut thickness, is engaged |
+| `6.80` | front boss top (`B1`) | the hex pocket is **open** here |
+| `6.90 … 4.30` | **hex nut band (2.6 mm tall pocket)** | the nut's 2.4 mm is fully contained |
+| `4.30` | trap floor | the nut seats here (**1.7 mm** above the bezel plate) |
+| **`4.10`** | **M3x20 screw tip** (`24.1 - 20.0`) | **`0.2 mm` below the nut floor** — full nut thickness engaged, nothing reaches the bezel skin |
+| `1.40` | **bezel skin** (Ø3.4 hole bottom) | **an M3x25 ends at `-0.9` and bottoms out here**, 0.9 mm short of seating — **M3x20 only** |
 
-Because the tip stops exactly at the bottom of the trap, the whole nut is used and
-nothing can be pushed through the bezel face. **During assembly: tape over the 6.7 mm
-side slot** (or hold the nut with tweezers) so it cannot drop out before the screw
-catches it, and tighten by hand — the tooth-engagement is on the nut's own thread, so
-there is no self-tapping torque to fight.
+Because the tip stops `0.2 mm` below the nut floor, the whole nut is used and nothing can
+be pushed through the bezel face. **During assembly hold the nut with tweezers** while the
+screw catches it (the 6.7 mm side slot no longer exists), and tighten by hand — the
+engagement is on the nut's own thread, so there is no self-tapping torque to fight.
 
 ## Case features (final production model)
 
@@ -182,7 +228,7 @@ there is no self-tapping torque to fight.
   the call is kept so the port position has a single definition). Probed: port
   `Z 7.100 … 12.100`, `Y ±6.000`, rounded end `8.234 … 10.966` at `y = 5.8`; tongue
   solid at `Z 13.2 / 13.7 / 14.4` for `y = 0, ±6`; back left wall uncut (solid above
-  the tongue groove, `Z 14.7 … 27.1`); plug envelope `x -56 … -49`,
+  the tongue groove, `Z 14.7 … 30.1`); plug envelope `x -56 … -49`,
   `y ±6`, `Z 6 … 12` empty in both
   halves. There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch and its
   `USB_W` / `USB_Z` / `USB_X` parameters are gone.
@@ -210,30 +256,35 @@ there is no self-tapping torque to fight.
   the model entirely — the `sd()` module, its calls (`front()` and `back()`) and the
   `SD_Y` / `SD_W` / `SD_Z` / `SD_EN` parameters were deleted. Both shells are solid
   on the short (`±x`) walls and the rim there is uninterrupted.
-* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down — 12.0 mm clear depth
-  (fit-v3).** The speaker sits on the floor with its **cone facing the floor**; the
-  pocket walls span `Z 10.7 … 24.7` (`BIZ-SPK_ZH … BIZ`, `SPK_ZH = 14.0`). Walls are
-  2.5 mm thick: a bottom wall plus two side walls per side, each side wall split by a
-  **12 mm wire slot centred on the speaker**. The **two retainer lips sit at the open
-  (front) end** of the pocket — `42 x 4.5`, `Z 12.7 … 16.7`, a **literal 4 mm band**
-  `rrect(42,4.5,1.5, BIZ-12, BIZ-8)` (`SPK_LIP` is unused since fit-v3) — one on each
-  long side (`y = ±9.75` rel, both overhanging **inward**), and **catch the speaker's
-  back face**. They are part of the pocket walls, **not fused to the floor**: the band
-  between the lips and the floor (`Z 16.7 … 24.7`) is completely clear — that is the
-  **12.0 mm clear depth** (probed: pocket rim `10.70`, lip band `12.70 … 16.69`, clear
-  depth `12.0`, floor `24.7`). Their inner edges are 15.0 mm apart against the
-  28.1 mm speaker, so each lip overhangs the speaker rim by ~6.5 mm per side; the 12 mm
-  wire slots (rel `y = ±6`) stay uncovered. Retention: a speaker whose back face lands
-  inside the 4 mm lip band is positively held, i.e. a **speaker height of 8.0 … 12.0 mm**
-  (measured from the floor up); anything taller does not fit the pocket, anything
-  shorter needs a shim between speaker and floor.
-  Because `SPK_ZH = 14.0` is larger than the back cavity depth
-  (`BIZ - PART_Z = 11.7`), the walls and lips **protrude 2.3 mm past the seam plane**
-  (`Z 10.7`) into the front bezel's cavity — still **2.0 mm clear of the PCB back face**
-  (`Z 8.7`), so nothing collides when the case closes. Fit it by **tilting and snapping**
-  it under the lips: drop the speaker in cone-down, then press it in so the lips snap
-  over its back face. Tape the rim to the floor as well. The speaker lead exits through
-  **either 12 mm side slot**.
+* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down — 12.0 mm clear depth, now
+  entirely inside the back tub (fit-v4).** The speaker sits on the floor with its **cone
+  facing the floor**; the pocket walls span `Z 13.7 … 27.7` (`BIZ-SPK_ZH … BIZ`,
+  `SPK_ZH = 14.0`). Walls are 2.5 mm thick: a bottom wall plus two side walls per side,
+  each side wall split by a **12 mm wire slot centred on the speaker**. The **two
+  retainer lips sit at the open (front) end** of the pocket — `42 x 4.5`,
+  `Z 15.7 … 19.7`, a **literal 4 mm band** `rrect(42,4.5,1.5, BIZ-12, BIZ-8)` (`SPK_LIP`
+  is unused since fit-v3) — one on each long side (`y = ±9.75` rel, both overhanging
+  **inward**), and **catch the speaker's back face**. They are part of the pocket walls,
+  **not fused to the floor**: the band between the lips and the floor (`Z 19.7 … 27.7`)
+  is completely clear — that is the **12.0 mm clear depth** (probed: pocket walls
+  `13.70`, lip band `15.70 … 19.70`, clear depth `12.0`, floor `27.7`). Their inner edges
+  are 15.0 mm apart against the 28.1 mm speaker, so each lip overhangs the speaker rim by
+  ~6.5 mm per side; the 12 mm wire slots (rel `y = ±6`) stay uncovered and were probed
+  **0/0 solid** (open `y -6 … +6`).
+  **Fit-v4 lifted the whole pocket clear of the seam:** with `GAP = 19.0` the walls start
+  at `Z 13.7`, i.e. **0.7 mm above** the seam plane `PART_Z = 13` (fit-v3 had them
+  protruding 2.3 mm into the front bezel), so the back tub can be printed, test-fitted and
+  measured without any part of the pocket reaching into the front half. Probed: **no
+  pocket material below the seam** (35 XY samples x `Z 13.05 / 13.3 / 13.6`, all empty);
+  the only things below the seam are the 4 corner bosses (`8.9`).
+  Retention: a speaker whose back face lands inside the 4 mm lip band is positively held,
+  i.e. a **speaker height of 8.0 … 12.0 mm** (measured from the floor up) — a 9.0 mm
+  speaker has its back plane at `Z 18.7`, which lies **1.0 mm inside** the band
+  (probed solid at `18.7`). Anything taller does not fit the pocket, anything shorter
+  needs a shim between speaker and floor. Fit it by **tilting and snapping** it under the
+  lips: drop the speaker in cone-down, then press it in so the lips snap over its back
+  face. Tape the rim to the floor as well. The speaker lead exits through **either 12 mm
+  wire slot**.
 * **Grille in front of the cone.** 20 x Ø3 mm holes (`gx = -16…16` step 8,
   `gy = -10, -3, 3, 10`) through the 2.4 mm floor, directly in front of the cone —
   not over the tape-sealed rim.
@@ -245,31 +296,40 @@ there is no self-tapping torque to fight.
 * **Integrated status-LED glow window (no separate part).** The old `led()` window
   module, its 12.2 mm cutout and its `part="led"` STL are gone. The back tub now has a
   **10 x 10 mm window centred on `LED_POS = [15.9, 1.5]`** with a **0.8 mm membrane**:
-  an outer recess (`Z 26.3 … 27.1` = `BOZ-0.8 … BOZ`) and an inner recess
-  (`Z 24.7 … 25.5` = `BIZ … BIZ+0.8`), both 0.8 mm deep, leave solid material only at
-  `Z 25.5 … 26.3`. **LED light-shield tube 14x14/10x10, raised in fit-v3 so it starts
+  an outer recess (`Z 29.3 … 30.1` = `BOZ-0.8 … BOZ`) and an inner recess
+  (`Z 26.9 … 28.5` = `BIZ-0.8 … BIZ+0.8`), both 0.8 mm deep, leave solid material only at
+  `Z 28.5 … 29.3`. **LED light-shield tube 14x14/10x10, raised in fit-v3 so it starts
   1.2 mm above the PCB back; 0.8 mm glow membrane.** The tube (`translate(LED_POS)`,
   outer `rrect(14,14,1, PBZ+1.2, BIZ+0.1)`, inner cut `rrect(10,10,1, PBZ+1.1, BIZ+0.2)`)
-  runs `Z 9.9 … 24.8`, i.e. it starts **1.2 mm above the PCB back face** (`PBZ = 8.7`;
+  runs `Z 9.9 … 27.8`, i.e. it starts **1.2 mm above the PCB back face** (`PBZ = 8.7`;
   it was 0.2 mm above the then-`8.0` face), fuses 0.1 mm into the floor
-  (`BIZ = 24.7`) and its 10 x 10 mm bore lines up exactly with the glow-window recesses
+  (`BIZ = 27.7`) and its 10 x 10 mm bore lines up exactly with the glow-window recesses
   so the light path is continuous. It replaces the old 14 x 14 ring that only ran
   `BIZ … BOZ-0.8`: the LED therefore glows through 0.8 mm of gray PLA — no lens, no
-  glue — with no light leaking back into the tub. Probed (fit-v3): tube lower end
-  `Z 9.90` (empty at `9.85`, solid at `9.95`), membrane `0.800` (`25.50 … 26.29`), inner
+  glue — with no light leaking back into the tub. Probed (fit-v4): tube lower end
+  `Z 9.90`, membrane `0.800` (`28.50 … 29.30`), inner
   bore clear (10.00 x 10.00) from `Z 9.9` right up to the membrane, tube ring solid
   14 x 14 / 10 x 10 over its full height, tube fused to the floor (one solid from
-  `Z 9.9` to the floor top `27.1`) and 0.100 mm clear of the battery recess
+  `Z 9.9` to the floor top `30.1`) and 0.100 mm clear of the battery recess
   (`X 22.9` vs `23.0`).
-* **Front window offset +2.875 mm.** `front()` cuts `OPEN_X x OPEN_Y` = **84.4 x 56.6**
-  with `translate([2.875, 0, 0])` — the view area is **off-centre by 2.875 mm in +X**
-  inside the centred 1.9 mm lens pocket (`94.99 x 61.3`). Measured on the real module
-  with skeleton gauge C: bezel left wall `8.175`, right wall `2.425`, top/bottom
-  `2.200`. Probed: opening `X -39.325 … +45.075`, `Y -28.3 … +28.3`.
-* **Front nut traps (fit-v3) replace the self-tapping pilots.** Each front boss is now
-  a Ø9 cylinder carrying a slide-in M3 hex-nut pocket (`Z 3.9 … 6.4`) — the bezel face
-  stays closed and `PILOT` is unused. See
-  [Front nut traps + screw engagement](#front-nut-traps--screw-engagement-fit-v3).
+* **Front window: aperture centred on the measured black borders (fit-v4).**
+  `front()` cuts `OPEN_X x OPEN_Y` = **84.22 x 56.6** with `translate([WIN_OFF, 0, 0])`,
+  `WIN_OFF = (WIN_L-WIN_R)/2 = -1.15` — the aperture is **off-centre by 1.15 mm toward
+  the USB / left edge** inside the centred 1.9 mm lens pocket (`94.99 x 61.3`), i.e.
+  `X -43.26 … +40.96`, `Y -28.3 … +28.3` (probed `-43.260 / +40.961` and
+  `-28.300 / +28.300`). `OPEN_X = 83.82 + 0.4` = the **lens view area plus 0.4 mm
+  clearance**; `WIN_L = 4.2` / `WIN_R = 6.5` are the **black borders measured on the real
+  lens** (left / right of the lit area, relative to the `94.57` module outline).
+  Result: the bezel **covers 4.03 (L) and 6.33 (R)** of that outline, leaving only
+  **0.175 mm / 0.176 mm of black border visible** per side and **clipping no pixels**
+  (cover < border on both sides). Skeleton gauge C measured the *view area* as
+  `84.4 x 56.6 @ +2.875` (bezel left wall `8.175`, right `2.425`, top/bottom `2.200`) —
+  that offset is what fit-v3 used; fit-v4 replaced it with the border-based formula,
+  because the lit area is not concentric with the view area.
+* **Top-loading front nut traps (fit-v4).** Each front boss is a Ø9 cylinder carrying a
+  hex nut pocket (`Z 4.3 … 6.9`) **open at its top** — drop the nut in, the PCB caps it;
+  the fit-v3 slide-in channel and its 6.7 mm side slot are gone and `PILOT` is unused.
+  See [Screw engagement: M3 x 20 ONLY](#screw-engagement-m3-x-20-only-fit-v4).
 
 ## Rendering the STLs
 
@@ -288,31 +348,37 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 
 | Part | Volume (cm3) |
 |------|--------------|
-| `front_bezel` | 15.51 |
-| `back_tub` | 34.20 |
+| `front_bezel` | 15.73 |
+| `back_tub` | 37.23 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
 
-fit-v3 measured: **`front_bezel` 15.5125 cm3** (5412 triangles) and **`back_tub`
-34.2045 cm3** (15804 triangles); `desk_stand`, `fit_test_coupon` and
+fit-v4 measured: **`front_bezel` 15.7303 cm3** (4732 triangles) and **`back_tub`
+37.2309 cm3** (12104 triangles); `desk_stand`, `fit_test_coupon` and
 `hole_pattern_gauge` were **not** re-rendered and are byte-identical to `case-final-v2`.
-`MODULE_T` went 7.3 -> 8.0 with `GAP` still 16.0, so the back tub is 0.7 mm deeper
-(`PBZ = 8.7`, `PFZ = 7.1`, `BIZ = 24.7`, `BOZ = 27.1`, `B1 = 6.8`, `B2 = 8.9`).
+`GAP` went 16.0 -> 19.0, so the back tub is 3.0 mm deeper (`BIZ = 27.7`, `BOZ = 30.1`);
+`LFZ 0.7`, `PBZ 8.7`, `PFZ 7.1`, `B1 6.8`, `B2 8.9` are unchanged.
 
-* **front 15.5396 -> 15.5125 cm3 (-0.027).** The new **USB shoulder seat** accounts for
-  0.019 of it: `(72.63 - 56.57) mm2 x 1.2 mm`. The bosses nearly cancel out: the 4
-  bosses grew (Ø9 x 4.2 tall instead of Ø7 x 3.5) and the Ø2.6 pilots are gone, but the
-  slide-in nut pockets remove almost exactly that volume again (per boss: `116.3` vs
-  `116.1 mm3` of solid).
-* **back 31.3489 -> 34.2045 cm3 (+2.856).** Fully accounted for by the fit-v3 changes:
-  0.7 mm deeper shell **+0.564**, 4x boss Ø7 -> Ø9 **+1.588**, Ø7.0 x 3.2 counterbore
-  instead of Ø6.2 x 3 **-0.130**, `SPK_ZH` 12.5 -> 14.0 pocket walls **+0.273**,
-  4 mm lips instead of 2 mm **+0.712**, LED tube raised 1.7 mm **-0.096**
-  => **+2.911 predicted (34.26) vs +2.856 measured**, i.e. the growth is the mandated
-  geometry, not a modelling slip. (An earlier estimate of this gate at 31.3 … 33.0 was
-  too low: the Ø9 bosses and the 4 mm lips alone add 2.3 cm3. The table above is the
-  measured truth.)
+* **front 15.5125 -> 15.7303 cm3 (+0.218).** All of it is the nut-trap rework: the 4
+  **restored side slots** (`6.7 x 2.5` strip, 54.1 mm2 inside the Ø9 boss each) add
+  **+0.25**, the new Ø3.4 hole through the bezel plate (`Z 1.4 … 2.6`, 10.9 mm3 per
+  corner) takes **-0.04**, the hex band growing `2.5 -> 2.6` mm **-0.01**, and the
+  window 0.18 mm narrower **+0.01** => **+0.21 predicted (15.72) vs +0.218 measured**.
+* **back 34.2045 -> 37.2309 cm3 (+3.026).** Fully accounted for by the 3.0 mm stack
+  increase: shell walls **+2.42** (`805.6 mm2` perimeter ring x 3.0), 4 x Ø9 bosses 3.0
+  taller **+0.66** (`54.55 mm2` x 3.0), counterbore `3.2 -> 6.0` deep **-0.43**
+  (`Ø7 x 2.8`), LED tube 3.0 longer **+0.29** (`96.0 mm2` x 3.0) => **+2.93 predicted
+  (37.14) vs +3.026 measured**. The speaker pocket walls, lips, grille, battery bay and
+  vents only **moved** with `BIZ` (identical length, so zero volume change) — which is
+  exactly the point of the change: the pocket is not bigger, the tub is.
+  Residual **97 mm3 (3%)** = STL tessellation + the 0.2 mm cavity clearance.
+
+fit-v3 history (same file, previous commit): `front_bezel` 15.5125 cm3 and `back_tub`
+34.2045 cm3 with `MODULE_T` 7.3 -> 8.0 and `GAP` still 16.0 (`BIZ 24.7`, `BOZ 27.1`):
+front **-0.027** (new USB shoulder seat 0.019 + boss/nut-pocket swap cancelling), back
+**+2.856** = shell +0.564, bosses Ø7 -> Ø9 +1.588, counterbore -0.130, pocket walls
++0.273, 4 mm lips +0.712, tube raised 1.7 mm -0.096 => +2.911 predicted.
 
 If every file comes out at the same size (and the identical volume) the `-D part=`
 override did not take effect and the assembly preview was exported instead of the
@@ -320,19 +386,21 @@ individual parts.
 
 ## Assembly
 
-Hardware: **4x M3x20 screws with heads <= 6 mm dia** and **4x M3 hex nuts**
+Hardware: **4x M3x20 screws — M3x20 ONLY — with heads <= 6 mm dia** and **4x M3 hex nuts**
 (5.5 mm AF, 2.4 mm thick) TOTAL — one screw + one nut per corner. Each screw retains
 the back cover and captures the PCB; there is no separate PCB screw set.
 
-1. **Nuts first:** drop an M3 nut into each front boss trap from the case interior and
-   slide it sideways onto the screw axis (`Z 3.9 … 6.4`, 6.7 mm wide channel). **Tape
-   over the side slot** so a nut cannot fall out before the screw catches it.
+1. **Nuts first:** drop an M3 nut **into the top of each front boss** from the case
+   interior (`Z 4.3 … 6.9`, hex AF 5.72, open at the boss top `6.8`) so it rests on the
+   trap floor. There is **no side slot** any more — the nut cannot be slid in sideways;
+   the module, once seated, **caps the pocket** and keeps it from climbing out.
+   Hold it with tweezers when you drive the screw.
 2. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
    in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
 3. Speaker: cone **down**. The **retainer lips at the open end catch the speaker's back
    face (tilt/snap under); they are not floor-fused** — drop the speaker into the pocket
    (bottom wall + two side walls, 12.0 mm clear depth) cone-down, then press it in until
-   the lips (Z 12.7 … 16.7) snap over its back face. Press its tape to the floor too and
+   the lips (`Z 15.7 … 19.7`) snap over its back face. Press its tape to the floor too and
    take the lead out through **either** of the 12 mm side wire slots nearest the 1.25 mm
    jack. The 20-hole grille is in the floor directly in front of the cone. Battery:
    tape + zip tie — lay the cell in the 30 x 20 mm bay at `+38, -14` (1 mm recess in the
@@ -343,10 +411,12 @@ the back cover and captures the PCB; there is no separate PCB screw set.
    light-shield tube that starts 1.2 mm above the PCB back and fuses into the floor.
    Power the board via USB and check the glow before closing the case.
 5. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
-   0.2 mm above the PCB back). Drive the 4x M3x20 from the BACK: Ø7.0 x 3.2 counterbore
-   (head seat `Z 23.9`) -> back boss Ø3.4 clearance -> PCB hole Ø3.4 -> **M3 nut in the
-   front boss trap**. Hand-tight — the thread is the nut's own, so there is no
-   self-tapping torque; stop when the head seats, do not overtighten.
+   0.2 mm above the PCB back). Drive the 4x **M3x20** from the BACK: Ø7.0 x **6.0**
+   counterbore (head seat `Z 24.1`) -> back boss Ø3.4 clearance -> PCB hole Ø3.4 ->
+   **M3 nut in the front boss trap** (`Z 4.3 … 6.9`). Hand-tight — the thread is the
+   nut's own, so there is no self-tapping torque; stop when the head seats on the
+   counterbore floor, do not overtighten. **An M3x25 will not seat** (it bottoms on the
+   1.4 mm bezel skin at `Z 1.4` and stops 0.9 mm high) — use M3x20.
 
 ## Thermal note
 
