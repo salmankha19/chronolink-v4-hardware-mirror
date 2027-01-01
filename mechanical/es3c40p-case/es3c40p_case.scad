@@ -7,6 +7,9 @@ MODULE_T=7.3;                    // lens front->PCB back, measured (gauge B: bos
 CLR=0.30; WALL=2.4; FRONT_T=2.6; BACK_T=2.4; R_OUT=6;
 POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.4; OPEN_Y=56.6;
 GAP=16.0; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
+USB_ZC=9.6;                      // = 0.7 + M  (M = lens-front to USB-C centre; UPDATE if user supplies M)
+                                 // port is centred at USB_ZC and lies FULLY below the seam (PART_Z=13),
+                                 // so the left tongue stays continuous
 LED_POS=[15.9,1.5];              // measured LED centre
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
 SPK_ZH=12.5;                             // speaker pocket walls: BIZ-SPK_ZH (=11.5) .. BIZ (=24.0)
@@ -26,7 +29,7 @@ HX=HOLE_DX/2; HY=HOLE_DY/2;
 module rrect(w,h,r,z0,z1){translate([0,0,z0])linear_extrude(z1-z0)offset(r=r)offset(r=-r)square([w,h],center=true);}
 module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
-module usb(){ translate([-OW/2,0,13]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
+module usb(){ translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
 module front(){
  difference(){
@@ -45,7 +48,8 @@ module front(){
   corners()cz(PILOT,B1-FRONT_T+0.01,0,0,FRONT_T);  // pilot stays INSIDE the boss: a fixed 7 mm
                                        // pilot started at B1-7 = -0.89 once MODULE_T dropped to 7.3
                                        // and pierced 4x dia2.6 holes in the bezel face
-  usb();                  // OUTER: cuts the rim AND the tongue (connector straddles the seam)
+  usb();                  // OUTER: USB-C port, fully in the FRONT half (Z USB_ZC+-2.5 = 7.1..12.1,
+                          //        top edge 0.9 below the seam) -> the left tongue stays continuous
  }}
 module back(){
  difference(){
@@ -55,7 +59,8 @@ module back(){
     rrect(IW+0.2,IH+0.2,3.6,PART_Z-0.01,BIZ);
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
-    usb();
+    usb();                 // no-op now: the port sits at Z 7.1..12.1, below the seam at PART_Z=13,
+                           // kept so the port position has a single definition for both halves
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
     translate(LED_POS)bz(10,10,1.6,0,0,BOZ-0.8);   // glow window, OUTER recess (0.8 deep)

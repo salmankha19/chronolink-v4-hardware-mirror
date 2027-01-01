@@ -12,7 +12,7 @@ tub (no separate LED part).
 |------|---------|
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `stand`, `coupon`, `gauge` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
-| `stl/front_bezel.stl` | Front shell: **84.4 x 56.6 display window offset +2.875 mm in X**, 1.9 mm lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (centred on `Y = 0`, straddles the seam), 4 screw bosses (tops at `Z 6.1`). |
+| `stl/front_bezel.stl` | Front shell: **84.4 x 56.6 display window offset +2.875 mm in X**, 1.9 mm lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (`Z 7.1 … 12.1`, centred at `USB_ZC = 9.6` = `0.7 + M`, fully in the front half), 4 screw bosses (tops at `Z 6.1`). |
 | `stl/back_tub.stl` | Rear shell: speaker pocket with **10.5 mm clear depth** (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane**, 4 screw bosses. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
@@ -53,7 +53,7 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 |-----------|---------------|-------|
 | `MODULE_T` | `7.3` (measured) | Lens front to PCB back face — from the skeleton gauge: lens-pocket floor `0.7` + boss top `8.0`. Front boss tops now land at `Z 6.1`. |
 | `LED_POS` | `[15.9, 1.5]` (measured) | Status-LED centre on the PCB; it is also the centre of the integrated 10 x 10 mm glow window in the back tub. |
-| USB-C port position | left short edge, centred on `Y = 0`, `Z 10.5 … 15.5` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, cut through **both** rims so the connector sits in the seam. Confirm the socket lines up with this edge. |
+| USB-C port position | left short edge, centred on `Y = 0`, `Z 7.1 … 12.1` → `USB_ZC = 9.6` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, centred at `USB_ZC`. `USB_ZC = 0.7 + M`, where **`M` = lens front → USB-C centre** — `9.6` is a placeholder; **measure `M` and update `USB_ZC`**. The port lies fully in the front half (top edge `0.9 mm` below the seam at `Z 13`), so the **left tongue is continuous** and the back wall is uncut there. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
 
@@ -97,15 +97,23 @@ solid. The M3x20 screws still engage ~2.7 mm of pilot (head seat at `Z 23.4`, ti
 
 ## Case features (final production model)
 
-* **USB-C = 12 x 5 mm rounded port on the LEFT short edge**, centred on `Y = 0`
-  (symmetric: `33.22 mm` = `OH/2` from each outer end, ~`27 mm` of straight edge to
-  each end) and **straddling the seam** at `Z 13`. `usb()` is
-  `translate([-OW/2,0,13]) rotate([0,90,0]) rrect(5, 12, 2.0, -4, 4)` — 12 mm along
-  `Y`, 5 mm along `Z` (`Z 10.5 … 15.5`), `2 mm` corner radii, extruded ±4 mm about the
-  left wall plane `x = -OW/2`. It is cut through the front rim **and** its tongue
-  (`usb()` sits in the *outer* `difference()` of `front()`), and through the matching
-  back rim, so the connector is not pinched by either half when the case closes.
-  There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch and its
+* **USB-C port centred at `USB_ZC` (= `0.7 + M` from the lens front), fully in the
+  front half; the left tongue is continuous.** The port is a 12 x 5 mm rounded
+  opening (`r 2.0`) on the **LEFT short wall** (`x = -OW/2`), centred on `Y = 0`
+  (symmetric: `33.22 mm` = `OH/2` from each outer end) and at `Z = USB_ZC = 9.6`,
+  i.e. `Z 7.1 … 12.1`. `usb()` is
+  `translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(5, 12, 2.0, -4, 4)`.
+  `USB_ZC = 0.7 + M` with **`M` = lens front → USB-C centre**; update `USB_ZC` when
+  `M` is measured. Because the opening's top edge (`12.1`) is `0.9 mm` below the seam
+  (`PART_Z = 13`), the cut stays **entirely inside the front bezel**: the front left
+  **tongue** (`Z 13 … 14.5`) is **unbroken** — a full, continuous sealing tongue on
+  all four walls — and `usb()` in `back()` is now a **no-op** (it removes nothing;
+  the call is kept so the port position has a single definition). Probed: port
+  `Z 7.100 … 12.100`, `Y ±6.000`, rounded end `8.234 … 10.966` at `y = 5.8`; tongue
+  solid at `Z 13.2 / 13.7 / 14.4` for `y = 0, ±6`; back left wall uncut (solid from
+  model `Z 13.0` all the way to the rim at `26.4`); plug envelope `x -56 … -49`,
+  `y ±6`, `Z 6 … 12` empty in both
+  halves. There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch and its
   `USB_W` / `USB_Z` / `USB_X` parameters are gone.
 * **Cooling vents — the bottom long wall is now solid.** The **bottom long wall** has
   **no openings at all**: the 5 old vent slots (`vx = -45, -33, -21, 5, 15`,
@@ -113,7 +121,8 @@ solid. The M3x20 screws still engage ~2.7 mm of pilot (head seat at `Z 23.4`, ti
   cutout (there was never a USB opening there). The **top long wall** carries 6 slots
   (`8 x 8`, `vx = -40, -25, -10, 5, 20, 35`, `Z 19 … 21.2`) and the **right short
   wall** 2 (`8 x 6` at `vy = -18, -10`, `Z 17 … 19.2`). The left short wall carries
-  only the USB-C port.
+  no vents at all: on the back tub it is a plain wall (the USB-C port is cut into the
+  **front bezel's** left wall only, `Z 7.1 … 12.1`).
 * **No microSD cutout.** The microSD slot is unused on this build, so it is gone from
   the model entirely — the `sd()` module, its calls (`front()` and `back()`) and the
   `SD_Y` / `SD_W` / `SD_Z` / `SD_EN` parameters were deleted. Both shells are solid
@@ -178,15 +187,18 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 
 | Part | Volume (cm3) |
 |------|--------------|
-| `front_bezel` | 15.59 |
-| `back_tub` | 29.79 |
+| `front_bezel` | 15.54 |
+| `back_tub` | 29.83 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
 
 (`front_bezel` dropped from 16.11 and `back_tub` rose from 28.83 because `MODULE_T`
 is now the measured 7.3 — the four front bosses are 4.15 mm shorter — and `GAP` grew
-to 16.0, making the back tub 1 mm deeper.)
+to 16.0, making the back tub 1 mm deeper. The USB-C move to `USB_ZC = 9.6` took
+`0.1358 cm3` out of the front left wall instead of `0.0679 cm3` (the old straddling
+cut only reached `Z 10.5 … 13` of the wall) and returned `0.0214 cm3` of tongue:
+`15.5861 -> 15.5396 cm3` front, `29.7939 -> 29.8328 cm3` back.)
 
 If every file comes out at the same size (and the identical volume) the `-D part=`
 override did not take effect and the assembly preview was exported instead of the
