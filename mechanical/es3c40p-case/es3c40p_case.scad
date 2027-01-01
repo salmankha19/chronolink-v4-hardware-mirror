@@ -3,7 +3,7 @@ part = "front";   // front | back | stand | coupon | gauge | assembly
 $fn = 64;
 PCB_W=112.21; PCB_H=61.04; PCB_T=1.6;
 HOLE_DX=104.21; HOLE_DY=53.04;   // VERIFY: holes 4mm from each edge
-MODULE_T=7.3;                    // lens front->PCB back, measured (gauge B: boss top 0.7+7.3=8.0)
+MODULE_T=8.0;                    // lens front->PCB back (fit-v3: lens recess 0.7, boss top = LFZ+MODULE_T = 8.7)
 CLR=0.30; WALL=2.4; FRONT_T=2.6; BACK_T=2.4; R_OUT=6;
 POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.4; OPEN_Y=56.6;
 GAP=16.0; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
@@ -12,14 +12,17 @@ USB_ZC=9.6;                      // = 0.7 + M  (M = lens-front to USB-C centre; 
                                  // so the left tongue stays continuous
 LED_POS=[15.9,1.5];              // measured LED centre
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
-SPK_ZH=12.5;                             // speaker pocket walls: BIZ-SPK_ZH (=11.5) .. BIZ (=24.0)
-SPK_LIP=2.0;                             // lips at the OPEN end: BIZ-SPK_ZH (=11.5) .. +SPK_LIP (=13.5)
-                                         // -> 10.5 mm clear depth floor-to-lip for the speaker
+SPK_ZH=14.0;                             // speaker pocket walls: BIZ-SPK_ZH (=10.7) .. BIZ (=24.7)
+SPK_LIP=2.0;                             // UNUSED since fit-v3: the two retainer lips are now a literal
+                                         // 4 mm band (BIZ-12 .. BIZ-8 = 12.7..16.7), see spk_pocket()
 BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess + 2x dia3.5 zip holes
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
 WIN=7; WIN_T=0.6; TUN=1.2; LED_HOLE=12.2; LED_PLATE=12.0; LED_FLANGE=16;
-BOSS_D=7; PILOT=2.6; SCREW=3.4; CBORE=6.2; CBORE_DP=3;   // 4x M3x20
+BOSS_D=9; PILOT=2.6; SCREW=3.4; CBORE=7.0; CBORE_DP=3.2;   // 4x M3x20, bosses Ø9,
+                                         // 6 mm-head counterbore ØCBORE x CBORE_DP (Z 23.9..27.1); PILOT unused (kept)
+NUT_H=2.5;                               // FRONT nut-trap band height (M3 hex nut 2.4 thick, 0.1 clear)
+USB_SEAT_D=1.2; USB_SEAT_W=13.0; USB_SEAT_H=6.0;   // USB overmold shoulder seat: 13(Y) x 6(Z) x 1.2 deep
 IW=PCB_W+2*CLR; IH=PCB_H+2*CLR; OW=IW+2*WALL; OH=IH+2*WALL;
 LFZ=FRONT_T-POCKET_D; PBZ=LFZ+MODULE_T; PFZ=PBZ-PCB_T;
 B1=PFZ-0.3; BIZ=PBZ+GAP; BOZ=BIZ+BACK_T; B2=PBZ+0.2;
@@ -31,6 +34,16 @@ module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
 module usb(){ translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
+module nut_boss(){
+ difference(){
+  cz(BOSS_D, B1-FRONT_T, 0,0, FRONT_T);
+  cz(SCREW, B1-FRONT_T+1, 0,0, FRONT_T-0.5);
+  translate([0,0,B1-2.9]){
+   rotate([0,0,30]) cylinder(d=6.6, h=NUT_H, $fn=6);   // hex AF 5.72 for 5.5 nut
+   translate([-6,-3.35,0]) cube([12,6.7,NUT_H]);       // side slide-in slot
+  }
+ }
+}
 module front(){
  difference(){
   union(){
@@ -41,15 +54,15 @@ module front(){
     translate([2.875, 0, 0]) rrect(OPEN_X, OPEN_Y, 1.5, -0.5, LFZ+0.01);
     if(BTN_EN)for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
    }
-   corners()cz(BOSS_D,B1-FRONT_T,0,0,FRONT_T);
+   corners() nut_boss();
    difference(){rrect(IW+2*TONGUE_W,IH+2*TONGUE_W,4.2,PART_Z,PART_Z+TONGUE_H);
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }
-  corners()cz(PILOT,B1-FRONT_T+0.01,0,0,FRONT_T);  // pilot stays INSIDE the boss: a fixed 7 mm
-                                       // pilot started at B1-7 = -0.89 once MODULE_T dropped to 7.3
-                                       // and pierced 4x dia2.6 holes in the bezel face
   usb();                  // OUTER: USB-C port, fully in the FRONT half (Z USB_ZC+-2.5 = 7.1..12.1,
                           //        top edge 0.9 below the seam) -> the left tongue stays continuous
+  translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(USB_SEAT_H,USB_SEAT_W,2.5,-1,USB_SEAT_D);
+                          // OUTER: USB overmold shoulder seat, concentric with the port:
+                          //        13 (Y) x 6 (Z) x 1.2 deep from the outer face (Z 6.6..12.6)
  }}
 module back(){
  difference(){
@@ -70,8 +83,8 @@ module back(){
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
    spk_pocket();
    translate(LED_POS) difference(){                // LED light-shield TUBE 14x14 outer / 10x10 inner:
-     rrect(14,14,1, 8.2, BIZ+0.1);                 // Z 8.2..24.1 = 0.2 above the PCB back (8.0), fused
-     rrect(10,10,1, 8.1, BIZ+0.2);                 // 0.1 into the floor (BIZ=24.0); inner 10x10 lines
+     rrect(14,14,1, PBZ+1.2, BIZ+0.1);             // Z 9.9..24.8 = 1.2 above the PCB back (8.7), fused
+     rrect(10,10,1, PBZ+1.1, BIZ+0.2);             // 0.1 into the floor (BIZ=24.7); inner 10x10 lines
    }                                               // up with the glow-window bore -> continuous path
   }
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
@@ -87,8 +100,8 @@ module spk_pocket(){
   translate([0,-15.25,0]) rrect(42,2.5,0.8, BIZ-SPK_ZH, BIZ);
   for(sx=[-21.25,21.25]) for(sy=[-10,10])
     translate([sx,sy,0]) rrect(2.5,8,0.8, BIZ-SPK_ZH, BIZ);
-  translate([0, 9.75,0]) rrect(42,4.5,1.5, BIZ-SPK_ZH, BIZ-SPK_ZH+SPK_LIP);
-  translate([0,-9.75,0]) rrect(42,4.5,1.5, BIZ-SPK_ZH, BIZ-SPK_ZH+SPK_LIP);
+  translate([0, 9.75,0]) rrect(42,4.5,1.5, BIZ-12, BIZ-8);
+  translate([0,-9.75,0]) rrect(42,4.5,1.5, BIZ-12, BIZ-8);
  }
 }
 module stand(){
