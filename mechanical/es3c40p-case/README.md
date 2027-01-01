@@ -4,7 +4,7 @@ Parametric OpenSCAD enclosure for the **ES3C40P 4.0" landscape display** on the
 ChronoLink / WifiClock v4 mainboard (PCB 112.21 x 61.04 mm, 1.6 mm thick).
 Two-piece shell held together by 4 screws through the PCB, and a wedge desk stand.
 The status LED glows through an **integrated 10 x 10 mm thin-wall window** in the back
-tub (no separate LED part).
+tub, fed by an internal **14 x 14 / 10 x 10 light-shield tube** (no separate LED part).
 
 ## Files
 
@@ -13,7 +13,7 @@ tub (no separate LED part).
 | `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `stand`, `coupon`, `gauge` (or anything else = assembly preview with PCB block). |
 | `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
 | `stl/front_bezel.stl` | Front shell: **84.4 x 56.6 display window offset +2.875 mm in X**, 1.9 mm lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (`Z 7.1 … 12.1`, centred at `USB_ZC = 9.6` = `0.7 + M`, fully in the front half), 4 screw bosses (tops at `Z 6.1`). |
-| `stl/back_tub.stl` | Rear shell: speaker pocket with **10.5 mm clear depth** (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane**, 4 screw bosses. |
+| `stl/back_tub.stl` | Rear shell: speaker pocket with **10.5 mm clear depth** (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane** fed by an internal **14 x 14 / 10 x 10 light-shield tube** (`Z 8.2 … 24.1`, 0.2 mm above the PCB back), 4 screw bosses. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
 | `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
@@ -52,7 +52,7 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 | Parameter | Current value | Check |
 |-----------|---------------|-------|
 | `MODULE_T` | `7.3` (measured) | Lens front to PCB back face — from the skeleton gauge: lens-pocket floor `0.7` + boss top `8.0`. Front boss tops now land at `Z 6.1`. |
-| `LED_POS` | `[15.9, 1.5]` (measured) | Status-LED centre on the PCB; it is also the centre of the integrated 10 x 10 mm glow window in the back tub. |
+| `LED_POS` | `[15.9, 1.5]` (measured) | Status-LED centre on the PCB; it is also the centre of the integrated 10 x 10 mm glow window **and** of the 14 x 14 / 10 x 10 light-shield tube in the back tub. |
 | USB-C port position | left short edge, centred on `Y = 0`, `Z 7.1 … 12.1` → `USB_ZC = 9.6` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, centred at `USB_ZC`. `USB_ZC = 0.7 + M`, where **`M` = lens front → USB-C centre** — `9.6` is a placeholder; **measure `M` and update `USB_ZC`**. The port lies fully in the front half (top edge `0.9 mm` below the seam at `Z 13`), so the **left tongue is continuous** and the back wall is uncut there. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
@@ -158,10 +158,17 @@ solid. The M3x20 screws still engage ~2.7 mm of pilot (head seat at `Z 23.4`, ti
   module, its 12.2 mm cutout and its `part="led"` STL are gone. The back tub now has a
   **10 x 10 mm window centred on `LED_POS = [15.9, 1.5]`** with a **0.8 mm membrane**:
   an outer recess (`Z 25.6 … 26.4`) and an inner recess (`Z 24.0 … 24.8`), both 0.8 mm
-  deep, leave solid material only at `Z 24.8 … 25.6`, framed by the 14 x 14 mm light
-  shield boss (`BIZ … BOZ-0.8`). The LED therefore glows through 0.8 mm of gray PLA —
-  no lens, no glue. Probed: membrane = 0.800 mm, inner bore clear (10.00 x 10.00) right
-  up to the membrane.
+  deep, leave solid material only at `Z 24.8 … 25.6`. **LED light-shield tube 14x14/10x10
+  from back floor to 0.2mm above PCB back; 0.8mm glow membrane.** The tube (`translate(LED_POS)`,
+  outer `rrect(14,14,1, 8.2, BIZ+0.1)`, inner cut `rrect(10,10,1, 8.1, BIZ+0.2)`) runs
+  `Z 8.2 … 24.1`, i.e. it starts 0.2 mm above the PCB back face (8.0), fuses 0.1 mm into
+  the floor (`BIZ = 24.0`) and its 10 x 10 mm bore lines up exactly with the glow-window
+  recesses so the light path is continuous. It replaces the old 14 x 14 ring that only
+  ran `BIZ … BOZ-0.8`: the LED therefore glows through 0.8 mm of gray PLA — no lens, no
+  glue — with no light leaking back into the tub. Probed: membrane = 0.800 mm, inner bore
+  clear (10.00 x 10.00) from `Z 8.2` right up to the membrane, tube ring solid 14 x 14 /
+  10 x 10 over its full height, tube fused to the floor (one solid from `Z 8.2` to the
+  floor top `26.4`) and 0.100 mm clear of the battery recess (`X 22.9` vs `23.0`).
 * **Front window offset +2.875 mm.** `front()` cuts `OPEN_X x OPEN_Y` = **84.4 x 56.6**
   with `translate([2.875, 0, 0])` — the view area is **off-centre by 2.875 mm in +X**
   inside the centred 1.9 mm lens pocket (`94.99 x 61.3`). Measured on the real module
@@ -188,7 +195,7 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | Part | Volume (cm3) |
 |------|--------------|
 | `front_bezel` | 15.54 |
-| `back_tub` | 29.83 |
+| `back_tub` | 31.35 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
@@ -198,7 +205,9 @@ is now the measured 7.3 — the four front bosses are 4.15 mm shorter — and `G
 to 16.0, making the back tub 1 mm deeper. The USB-C move to `USB_ZC = 9.6` took
 `0.1358 cm3` out of the front left wall instead of `0.0679 cm3` (the old straddling
 cut only reached `Z 10.5 … 13` of the wall) and returned `0.0214 cm3` of tongue:
-`15.5861 -> 15.5396 cm3` front, `29.7939 -> 29.8328 cm3` back.)
+`15.5861 -> 15.5396 cm3` front, `29.7939 -> 29.8328 cm3` back. The new LED light-shield
+tube (14 x 14 / 10 x 10, `Z 8.2 … 24.1`) adds `96.0 mm2 x 15.8 mm = 1.516 cm3` of ring
+below the floor: `29.8328 -> 31.3489 cm3` back.)
 
 If every file comes out at the same size (and the identical volume) the `-D part=`
 override did not take effect and the assembly preview was exported instead of the
@@ -220,8 +229,9 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
    in the 30 x 20 mm bay at `+38, -14` (1 mm recess in the floor) and thread the zip tie
    through the **two Ø3.5 round holes** at `x = +30` and `x = +46` (no vertical slots).
 3. Status LED: nothing to fit — it glows through the integrated 10 x 10 mm, 0.8 mm
-   thick window in the back tub. Power the board via USB and check the glow before
-   closing the case.
+   thick window in the back tub, channelled by the internal 14 x 14 / 10 x 10
+   light-shield tube that starts 0.2 mm above the PCB back and fuses into the floor.
+   Power the board via USB and check the glow before closing the case.
 4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
    0.2 mm above the PCB back). Drive the 4x M3x20 from the BACK: counterbore ->
    back boss Ø3.4 clearance -> PCB hole Ø3.2 -> front boss Ø2.6 pilot.

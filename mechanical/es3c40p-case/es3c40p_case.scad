@@ -69,9 +69,10 @@ module back(){
    }
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
    spk_pocket();
-   translate(LED_POS)difference(){                 // internal light shield over the glow membrane
-     rrect(14,14,1,BIZ,BOZ-0.8);
-     rrect(10,10,1.1,BIZ-0.1,BOZ-1.6); }
+   translate(LED_POS) difference(){                // LED light-shield TUBE 14x14 outer / 10x10 inner:
+     rrect(14,14,1, 8.2, BIZ+0.1);                 // Z 8.2..24.1 = 0.2 above the PCB back (8.0), fused
+     rrect(10,10,1, 8.1, BIZ+0.2);                 // 0.1 into the floor (BIZ=24.0); inner 10x10 lines
+   }                                               // up with the glow-window bore -> continuous path
   }
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
   translate(SPK_POS)for(gx=[-16:8:16])for(gy=[-10,-3,3,10])
