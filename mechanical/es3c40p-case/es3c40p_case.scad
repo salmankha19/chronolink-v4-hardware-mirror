@@ -15,6 +15,7 @@ USB_ZC=9.6;                      // = 0.7 + M  (M = lens-front to USB-C centre; 
                                  // port is centred at USB_ZC and lies FULLY below the seam (PART_Z=13),
                                  // so the left tongue stays continuous
 LED_POS=[15.9,1.5];              // measured LED centre
+GLOW_T=0.6;                      // LED glow membrane thickness (0.6 = 3 layers @0.2; 0.4 = max)
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
 SPK_ZH=12.0;                             // speaker pocket walls: BIZ-SPK_ZH (=15.7) .. BIZ (=27.7) = lip band bottom
 SPK_LIP=2.0;                             // UNUSED since fit-v3: the two retainer lips are now a literal
@@ -86,8 +87,9 @@ module back(){
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
     translate(LED_POS)bz(10,10,1.6,0,0,BOZ-0.8);   // glow window, OUTER recess (0.8 deep)
-    translate(LED_POS)bz(10,10,1.6,0,0,BIZ-0.8);   // glow window, INNER recess (0.8 deep)
-                                                   // -> 0.8 mm membrane at BIZ+0.8 .. BOZ-0.8
+    translate(LED_POS)bz(10,10,BACK_T-GLOW_T,0,0,BIZ-0.8);   // glow window, INNER bore: cut up to
+                                                   // BOZ-0.8-GLOW_T -> solid membrane GLOW_T thick
+                                                   // at BOZ-0.8-GLOW_T .. BOZ-0.8 (28.7..29.3)
    }
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
    spk_pocket();
