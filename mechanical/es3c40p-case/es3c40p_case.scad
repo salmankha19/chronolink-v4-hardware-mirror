@@ -1,16 +1,17 @@
 /* ES3C40P desk-clock case — set part, F6 render, F7 export STL. Print coupon FIRST. */
-part = "front";   // front | back | led | stand | coupon | assembly
+part = "front";   // front | back | stand | coupon | gauge | assembly
 $fn = 64;
 PCB_W=112.21; PCB_H=61.04; PCB_T=1.6;
 HOLE_DX=104.21; HOLE_DY=53.04;   // VERIFY: holes 4mm from each edge
-MODULE_T=11.45;                  // lens front->PCB back worst case; if coupon gaps, set 6.0
+MODULE_T=7.3;                    // lens front->PCB back, measured (gauge B: boss top 0.7+7.3=8.0)
 CLR=0.30; WALL=2.4; FRONT_T=2.6; BACK_T=2.4; R_OUT=6;
-POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.8; OPEN_Y=57.0;
-GAP=12.45; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
-LED_POS=[13.9,-4.5];             // VERIFY
+POCKET_D=1.9; POCKET_CLR=0.21; OPEN_X=84.4; OPEN_Y=56.6;
+GAP=16.0; PART_Z=13.0; TONGUE_H=1.5; TONGUE_W=1.2; JCLR=0.2;
+LED_POS=[15.9,1.5];              // measured LED centre
 SPK_POS=[-27,-13]; SPK=[40.6,28.1,1.2];   // speaker footprint (40.6 x 28.1 x 1.2 rim)
-SPK_ZH=9.0;                              // speaker pocket wall height: BIZ-SPK_ZH (=15.6) .. BIZ
-SPK_LIP=2.0;                             // lips at the OPEN end: BIZ-SPK_ZH (=15.6) .. +SPK_LIP (=17.6)
+SPK_ZH=12.5;                             // speaker pocket walls: BIZ-SPK_ZH (=11.5) .. BIZ (=24.0)
+SPK_LIP=2.0;                             // lips at the OPEN end: BIZ-SPK_ZH (=11.5) .. +SPK_LIP (=13.5)
+                                         // -> 10.5 mm clear depth floor-to-lip for the speaker
 BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess + 2x dia3.5 zip holes
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
@@ -34,14 +35,16 @@ module front(){
     rrect(OW,OH,R_OUT,0,PART_Z);
     rrect(IW,IH,3.6,FRONT_T,PART_Z+1);
     rrect(94.57+2*POCKET_CLR,60.88+2*POCKET_CLR,2.5,LFZ,FRONT_T+0.01);
-    rrect(OPEN_X,OPEN_Y,1.5,-0.5,LFZ+0.01);
+    translate([2.875, 0, 0]) rrect(OPEN_X, OPEN_Y, 1.5, -0.5, LFZ+0.01);
     if(BTN_EN)for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
    }
    corners()cz(BOSS_D,B1-FRONT_T,0,0,FRONT_T);
    difference(){rrect(IW+2*TONGUE_W,IH+2*TONGUE_W,4.2,PART_Z,PART_Z+TONGUE_H);
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }
-  corners()cz(PILOT,7,0,0,B1-7+0.01);
+  corners()cz(PILOT,B1-FRONT_T+0.01,0,0,FRONT_T);  // pilot stays INSIDE the boss: a fixed 7 mm
+                                       // pilot started at B1-7 = -0.89 once MODULE_T dropped to 7.3
+                                       // and pierced 4x dia2.6 holes in the bezel face
   usb();                  // OUTER: cuts the rim AND the tongue (connector straddles the seam)
  }}
 module back(){
@@ -53,13 +56,17 @@ module back(){
     difference(){rrect(IW+2*TONGUE_W+2*JCLR,IH+2*TONGUE_W+2*JCLR,4.4,PART_Z-0.01,PART_Z+TONGUE_H+JCLR);
                  rrect(IW-2*JCLR,IH-2*JCLR,3.4,PART_Z-0.1,PART_Z+TONGUE_H+JCLR+0.1);}
     usb();
-    for(vx=[-45,-33,-21,5,15])bz(8,8,2.2,vx,-OH/2,15);
     for(vx=[-40,-25,-10,5,20,35])bz(8,8,2.2,vx,OH/2,19);
     for(vy=[-18,-10])bz(8,6,2.2,OW/2,vy,17);
-    translate(LED_POS)bz(LED_HOLE,LED_HOLE,BACK_T+1,0,0,BIZ-0.5);
+    translate(LED_POS)bz(10,10,1.6,0,0,BOZ-0.8);   // glow window, OUTER recess (0.8 deep)
+    translate(LED_POS)bz(10,10,1.6,0,0,BIZ-0.8);   // glow window, INNER recess (0.8 deep)
+                                                   // -> 0.8 mm membrane at BIZ+0.8 .. BOZ-0.8
    }
    corners()cz(BOSS_D,BIZ-B2,0,0,B2);
    spk_pocket();
+   translate(LED_POS)difference(){                 // internal light shield over the glow membrane
+     rrect(14,14,1,BIZ,BOZ-0.8);
+     rrect(10,10,1.1,BIZ-0.1,BOZ-1.6); }
   }
   corners(){cz(SCREW,BOZ-B2+1,0,0,B2-0.5); cz(CBORE,CBORE_DP+0.5,0,0,BOZ-CBORE_DP);}
   translate(SPK_POS)for(gx=[-16:8:16])for(gy=[-10,-3,3,10])
@@ -78,16 +85,6 @@ module spk_pocket(){
   translate([0,-9.75,0]) rrect(42,4.5,1.5, BIZ-SPK_ZH, BIZ-SPK_ZH+SPK_LIP);
  }
 }
-module led(){
- difference(){
-  union(){
-   translate(LED_POS)rrect(LED_PLATE,LED_PLATE,1,BIZ,BOZ);
-   translate(LED_POS)rrect(LED_FLANGE,LED_FLANGE,1.5,BIZ-1.2,BIZ);
-   translate(LED_POS)difference(){rrect(WIN+2*TUN,WIN+2*TUN,1,PBZ+0.5,BIZ-1.2);
-                                  rrect(WIN,WIN,0.5,PBZ+0.4,BIZ-1.1);}
-  }
-  translate(LED_POS)rrect(WIN,WIN,0.5,BIZ-0.01,BOZ-WIN_T);
- }}
 module stand(){
  difference(){
   bz(110,50,32,0,0,0);
@@ -111,24 +108,10 @@ module gauge(){
  }
  corners()cz(3.1,4,0,0,1.2);               // 4x Ø3.1 x 4 pins at hole centres
 }
-module skeleton(){
- // A speaker DEPTH gauge: open box, internal 40.6x28.1 x 10.5 deep, floor 2.4
- translate([-60,0,0]) difference(){ bz(46,33,12.9,0,0,0); bz(40.6,28.1,10.5,0,0,2.4); }
- // B STACK gauge: lens pocket floor 0.7 (1.9 deep) + boss top at 0.7+7.3=8.0
- translate([0,0,0]) difference(){
-   union(){ difference(){ bz(36,22,2.6,0,0,0); bz(16,12,1.91,-9,0,0.7); }
-            cz(7,5.4,12,0,2.6); cz(3.1,5,4,0,2.6); }
-   cz(2.6,7,12,0,3.25); }
- // C WINDOW ring: lens-OD outline, VA opening offset +2.875 in X, 2mm thick
- translate([60,90,0]) difference(){ bz(95,61,2,0,0,0);
-   translate([2.875,0,0]) bz(84.4,56.6,3,0,0,-0.5); }
-}
 if(part=="front")front();
 else if(part=="back")translate([0,0,-PART_Z])back();
-else if(part=="led")translate([0,0,BOZ])rotate([180,0,0])translate([-LED_POS[0],-LED_POS[1],0])led();
 else if(part=="stand")stand();
 else if(part=="coupon")coupon();
 else if(part=="gauge")gauge();
-else if(part=="skeleton")skeleton();
-else{color("white")front();color("gray")back();color("white")led();
+else{color("white")front();color("gray")back();
      color("green",0.4)translate([0,0,PFZ])bz(PCB_W,PCB_H,PCB_T,0,0,0);}

@@ -2,22 +2,21 @@
 
 Parametric OpenSCAD enclosure for the **ES3C40P 4.0" landscape display** on the
 ChronoLink / WifiClock v4 mainboard (PCB 112.21 x 61.04 mm, 1.6 mm thick).
-Two-piece shell held together by 4 screws through the PCB, a snap-in LED window
-module, and a wedge desk stand.
+Two-piece shell held together by 4 screws through the PCB, and a wedge desk stand.
+The status LED glows through an **integrated 10 x 10 mm thin-wall window** in the back
+tub (no separate LED part).
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `led`, `stand`, `coupon`, `gauge`, `skeleton` (or anything else = assembly preview with PCB block). |
-| `render_stl.ps1` | Batch-exports all 7 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
-| `stl/front_bezel.stl` | Front shell: display window, lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (centred on `Y = 0`, straddles the seam), 4 screw bosses. |
-| `stl/back_tub.stl` | Rear shell: speaker pocket (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vent slots (5 bottom long wall, 6 top long wall, 2 right short wall), LED cutout, 4 screw bosses. |
-| `stl/led_window_module.stl` | 12 mm status-LED window plate with light tunnel; snaps into the back shell. |
+| `es3c40p_case.scad` | Parametric model. `part` selects the piece: `front`, `back`, `stand`, `coupon`, `gauge` (or anything else = assembly preview with PCB block). |
+| `render_stl.ps1` | Batch-exports all 5 STLs into `stl/` with OpenSCAD 2021.01 (binary STL). |
+| `stl/front_bezel.stl` | Front shell: **84.4 x 56.6 display window offset +2.875 mm in X**, 1.9 mm lens pocket, 12 x 5 mm rounded USB-C port on the **left short edge** (centred on `Y = 0`, straddles the seam), 4 screw bosses (tops at `Z 6.1`). |
+| `stl/back_tub.stl` | Rear shell: speaker pocket with **10.5 mm clear depth** (bottom wall, 2 x 2 side walls split by 12 mm wire slots, two retainer lips at the open end), 20-hole cone grille, battery bay (1 mm recess + 2 x Ø3.5 zip-tie holes), cooling vents (**6 top long wall, 2 right short wall — the bottom long wall is solid**), integrated **10 x 10 mm LED glow window with a 0.8 mm membrane**, 4 screw bosses. |
 | `stl/desk_stand.stl` | Wedge stand, 15 deg viewing angle. |
 | `stl/fit_test_coupon.stl` | Small coupon that reproduces the lens pocket depth, boss pilot, screw clearance and counterbore. |
 | `stl/hole_pattern_gauge.stl` | 4-pin hole-pattern gauge: PCB outline plate with Ø3.1 x 4 pins at the mounting-hole centres (`HOLE_DX` x `HOLE_DY`). |
-| `stl/skeleton_fit_gauges.stl` | Skeleton fit gauges, one flat plate, 3 separate shells: **A** speaker depth box, **B** lens-pocket / boss stack gauge, **C** window ring on its own at `+Y 90` (see below). |
 
 ## Hardware
 
@@ -26,23 +25,25 @@ module, and a wedge desk stand.
   (self-tapping into the Ø2.6 mm pilots; Ø3.4 mm clearance in the back bosses with
   Ø6.2 x 3 mm counterbores so the screw heads sit flush).
 * Boss pattern: `HOLE_DX = 104.21`, `HOLE_DY = 53.04` (i.e. 4 mm in from each PCB edge).
-* Nothing else is needed: the PCB is clamped between the two shells, the LED module
-  slides into the back shell, and the stand is a friction fit.
+* Nothing else is needed: the PCB is clamped between the two shells, the status LED
+  glows through the integrated window in the back tub, and the stand is a friction fit.
 
 ## Print settings
 
 * **0.2 mm layers, 3 perimeters, 15% grid infill, no supports** (all parts are
   designed to print without them).
-* **Front + LED module: white PLA.**
+* **Front: white PLA** (the bezel is the only white part left — the LED window is
+  printed as part of the back tub).
 * **Back + stand: gray PLA.**
 * **Print `fit_test_coupon` AND `hole_pattern_gauge` first.** The PCB must drop
   onto all 4 gauge pins and its outline must match the gauge plate. If a pin
   misses, do not guess — measure the actual hole centre-to-centre spans and
   report. Test-fit the coupon against the real display module and an M3 screw
   before committing to the ~4 h full print.
-* **`skeleton_fit_gauges` (one flat plate, ~10 min) checks the stack-up** before the
-  full print: speaker depth 10.5, lens-pocket floor 0.7 / boss top 8.0, and the
-  84.4 x 56.6 view-area opening at +2.875 (see below).
+* The skeleton fit gauges that pinned down the stack-up (speaker depth 10.5,
+  lens-pocket floor 0.7 / boss top 8.0, 84.4 x 56.6 opening at +2.875) have been
+  **consumed into the production model** — the gauge plate itself was removed from
+  the model (see "Measured stack-up" below).
 
 ## VERIFY before the full print
 
@@ -50,8 +51,8 @@ Measure against the real parts and update these parameters in `es3c40p_case.scad
 
 | Parameter | Current value | Check |
 |-----------|---------------|-------|
-| `MODULE_T` | `11.45` | Lens front to PCB back face, worst case. If the coupon shows a gap, set `6.0` and re-check the stack-up. |
-| `LED_POS` | `[13.9, -4.5]` | Status-LED position on the PCB vs. the back-shell cutout. |
+| `MODULE_T` | `7.3` (measured) | Lens front to PCB back face — from the skeleton gauge: lens-pocket floor `0.7` + boss top `8.0`. Front boss tops now land at `Z 6.1`. |
+| `LED_POS` | `[15.9, 1.5]` (measured) | Status-LED centre on the PCB; it is also the centre of the integrated 10 x 10 mm glow window in the back tub. |
 | USB-C port position | left short edge, centred on `Y = 0`, `Z 10.5 … 15.5` | `usb()` sits on the **left short wall** (`x = -OW/2`), `12 mm` along `Y` x `5 mm` along `Z`, `r 2.0` corners, cut through **both** rims so the connector sits in the seam. Confirm the socket lines up with this edge. |
 | `BTN_Y` | `[-10, 10]` (`BTN_X = 52`, `BTN_D = 2.5`) | Tactile-button Y offsets and Ø (front bezel holes). |
 | Mounting-hole pattern | `HOLE_DX = 104.21`, `HOLE_DY = 53.04` | Measure the 4 PCB hole centres; they must be 4 mm from each edge. |
@@ -65,26 +66,36 @@ face the rear — service the board via USB auto-reset or by opening the case. T
 `BTN_*` parameters stay in the model, so setting the flag to `true` brings the
 pinholes back. `BATT_EN=true` enables the battery bay (see below).
 
-## Skeleton fit gauges (depth/stack/window)
+## Measured stack-up (skeleton gauges, now baked into the model)
 
-`skeleton_fit_gauges.stl` (`part="skeleton"`) is **one flat plate** — no supports, no
-assembly — that pins down the three stack-up numbers the full case depends on. All
-three gauges sit on `Z = 0` (max height 12.9 mm) and are **three separate shells**
-(A, B, C), plate footprint `190.5 x 137 mm` (fits a 250 x 210 bed):
+The three printed skeleton gauges (**A** speaker depth box, **B** lens-pocket / boss
+stack, **C** window ring) were measured against the real speaker and ES3C40P module.
+Their numbers are now the production parameters, so the gauge module
+(`module skeleton()`, `part="skeleton"`) and the separate LED window part
+(`module led()`, `part="led"`) have been **deleted from the model** and their STLs
+removed from `stl/`. Both are still in git history if they are ever needed again
+(`git show 40c7cf4:mechanical/es3c40p-case/stl/skeleton_fit_gauges.stl`,
+`git show e2ef0ed:mechanical/es3c40p-case/stl/led_window_module.stl`).
 
-| Gauge | Position | What it measures | Target |
-|-------|----------|------------------|--------|
-| **A — speaker depth box** | `X -83 … -37` | Open box: outer `46 x 33 x 12.9`, internal pocket `40.6 x 28.1`, floor `2.4` | **Internal depth 10.5** (`12.9 - 2.4`). The real speaker must drop into the 40.6 x 28.1 pocket and sit **flush or just below** the top rim. |
-| **B — lens-pocket / boss stack gauge** | `X -18 … 18` | `36 x 22 x 2.6` plate with the `16 x 12` lens pocket cut to a **0.7 floor** (1.9 deep), plus a Ø7 boss whose **top is at 8.0** with a Ø2.6 pilot | Lens pocket floor **0.7**, boss top **8.0** (`0.7 + 7.3`). Check the ES3C40P lens drops 1.9 mm into the pocket and the boss reaches the module's back face. |
-| **C — window ring (separate)** | `X 12.5 … 107.5`, `Y 59.5 … 120.5` | `95 x 61 x 2` ring (lens-OD outline) with the view-area opening `84.4 x 56.6` **offset +2.875 in X** | Opening **84.4 x 56.6**, offset **+2.875** from the ring centre (left wall 8.175, right wall 2.425, top/bottom 2.2). Lay the module on it and confirm the active area is centred in the frame. |
+| Measurement | Value | Where it now lives |
+|-------------|-------|--------------------|
+| Speaker depth | **10.5** clear (floor to retainer lip) | `SPK_ZH = 12.5` - `SPK_LIP = 2.0` = 10.5 |
+| Lens-pocket floor | **0.7** (1.9 deep) | `FRONT_T = 2.6` - `POCKET_D = 1.9` |
+| Boss top | **8.0** | `LFZ + MODULE_T` = `0.7 + 7.3` |
+| View-area opening | **84.4 x 56.6**, offset **+2.875** in X | `OPEN_X`, `OPEN_Y`, `translate([2.875,0,0])` in `front()` |
+| Status-LED centre | **15.9, 1.5** | `LED_POS` |
 
-Notes: the **ring C is a separate part** — it sits at `+Y 90` (wrapper
-`translate([60,90,0])`), so its lower edge is at `Y = 59.5`, clear of gauge B
-(`Y ≤ 11`) and outside the module envelope when the module is seated on B; A, B and
-C print as three independent shells. Gauge B's Ø2.6 pilot cuts through the Ø7 boss
-from `Z 3.25` up, so the boss reads as a ring in section.
+### Deviation from the parameter list: front boss pilots
 
-## Case features (final v3)
+`MODULE_T = 7.3` drops the front boss tops from `10.25` to **`6.1`**, so the old
+hard-coded 7 mm pilot (`cz(PILOT, 7, 0, 0, B1-7+0.01)`, starting at `Z -0.89`) would
+have **drilled 4 x Ø2.6 through-holes straight through the visible bezel face**. The
+pilot is now `corners()cz(PILOT, B1-FRONT_T+0.01, 0, 0, FRONT_T)` — 3.5 mm deep,
+exactly the boss height, starting at the inner face `Z 2.6`, so the bezel face stays
+solid. The M3x20 screws still engage ~2.7 mm of pilot (head seat at `Z 23.4`, tip at
+`Z 3.4`), which is enough for self-tapping PLA.
+
+## Case features (final production model)
 
 * **USB-C = 12 x 5 mm rounded port on the LEFT short edge**, centred on `Y = 0`
   (symmetric: `33.22 mm` = `OH/2` from each outer end, ~`27 mm` of straight edge to
@@ -96,31 +107,36 @@ from `Z 3.25` up, so the boss reads as a ring in section.
   back rim, so the connector is not pinched by either half when the case closes.
   There is **no 22 mm rectangle** anywhere — the old 22 x 8 mm notch and its
   `USB_W` / `USB_Z` / `USB_X` parameters are gone.
-* **Bottom + right openings are cooling vents, not ports.** The **bottom long wall**
-  has **no USB opening** at all — only its 5 vent slots (`8 x 8`, `vx = -45, -33,
-  -21, 5, 15`, `Z 15 … 17.2`) in the back tub. The **top long wall** carries 6 more
-  (`vx = -40, -25, -10, 5, 20, 35`, `Z 19 … 21.2`) and the **right short wall** 2
-  (`8 x 6` at `vy = -18, -10`, `Z 17 … 19.2`). The left short wall carries only the
-  USB-C port.
+* **Cooling vents — the bottom long wall is now solid.** The **bottom long wall** has
+  **no openings at all**: the 5 old vent slots (`vx = -45, -33, -21, 5, 15`,
+  `Z 15 … 17.2`) were deleted in the production model, together with the old LED
+  cutout (there was never a USB opening there). The **top long wall** carries 6 slots
+  (`8 x 8`, `vx = -40, -25, -10, 5, 20, 35`, `Z 19 … 21.2`) and the **right short
+  wall** 2 (`8 x 6` at `vy = -18, -10`, `Z 17 … 19.2`). The left short wall carries
+  only the USB-C port.
 * **No microSD cutout.** The microSD slot is unused on this build, so it is gone from
   the model entirely — the `sd()` module, its calls (`front()` and `back()`) and the
   `SD_Y` / `SD_W` / `SD_Z` / `SD_EN` parameters were deleted. Both shells are solid
   on the short (`±x`) walls and the rim there is uninterrupted.
-* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down.** The speaker sits on the
-  floor with its **cone facing the floor** (`Z 15.6 … 24.6`, i.e. `BIZ-SPK_ZH …
-  BIZ`). Pocket walls are 2.5 mm thick: a bottom wall plus two side walls per side,
-  each side wall split by a **12 mm wire slot centred on the speaker**. The **two
-  retainer lips sit at the open (back) end** of the pocket — `42 x 4.5`, `Z 15.6 …
-  17.6`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP` — one on each long side (`y = ±9.75`
-  rel, both overhanging **inward**), and **catch the speaker's back face**. They are
-  part of the pocket walls, **not fused to the floor**: the floor-end band
-  (`Z 22.6 … 24.6`, `BIZ-SPK_LIP … BIZ`) is completely clear. Their inner edges are
-  15.0 mm apart against the 28.1 mm speaker, so each lip overhangs the speaker rim by
-  ~6.5 mm per side (more back grip); the 12 mm wire slots (rel `y = ±6`) stay uncovered.
-  Fit it by **tilting and snapping** it under the lips: drop the
-  speaker in cone-down, then press it in so the lips snap over its back face. Tape
-  the rim to the floor as well. The speaker lead exits through **either 12 mm side
-  slot**.
+* **Speaker pocket (rear shell, rel `SPK_POS`), cone-down — 10.5 mm clear depth.**
+  The speaker sits on the floor with its **cone facing the floor**; the pocket walls
+  span `Z 11.5 … 24.0` (`BIZ-SPK_ZH … BIZ`, `SPK_ZH = 12.5`). Walls are 2.5 mm thick:
+  a bottom wall plus two side walls per side, each side wall split by a **12 mm wire
+  slot centred on the speaker**. The **two retainer lips sit at the open (front) end**
+  of the pocket — `42 x 4.5`, `Z 11.5 … 13.5`, i.e. `BIZ-SPK_ZH … BIZ-SPK_ZH+SPK_LIP`
+  — one on each long side (`y = ±9.75` rel, both overhanging **inward**), and **catch
+  the speaker's back face**. They are part of the pocket walls, **not fused to the
+  floor**: the band between the lips and the floor (`Z 13.5 … 24.0`) is completely
+  clear — that is the **10.5 mm clear depth** measured with skeleton gauge A. Their
+  inner edges are 15.0 mm apart against the 28.1 mm speaker, so each lip overhangs the
+  speaker rim by ~6.5 mm per side; the 12 mm wire slots (rel `y = ±6`) stay uncovered.
+  Because `SPK_ZH = 12.5` is larger than the back cavity depth (`BIZ - PART_Z = 11.0`),
+  the walls and lips **protrude 1.5 mm past the seam plane** (`Z 11.5`) into the front
+  bezel's cavity — still **3.5 mm clear of the PCB back face** (`Z 8.0`), so nothing
+  collides when the case closes. Fit it by **tilting and snapping** it under the lips:
+  drop the speaker in cone-down, then press it in so the lips snap over its back face.
+  Tape the rim to the floor as well. The speaker lead exits through **either 12 mm
+  side slot**.
 * **Grille in front of the cone.** 20 x Ø3 mm holes (`gx = -16…16` step 8,
   `gy = -10, -3, 3, 10`) through the 2.4 mm floor, directly in front of the cone —
   not over the tape-sealed rim.
@@ -129,6 +145,21 @@ from `Z 3.25` up, so the boss reads as a ring in section.
   Ø3.5 mm round zip-tie holes** through the floor at `x = +30` and `x = +46`
   (`y = -14`). There are **no vertical strap slots**: the cell is held by its own
   tape plus a zip tie threaded through the two round holes.
+* **Integrated status-LED glow window (no separate part).** The old `led()` window
+  module, its 12.2 mm cutout and its `part="led"` STL are gone. The back tub now has a
+  **10 x 10 mm window centred on `LED_POS = [15.9, 1.5]`** with a **0.8 mm membrane**:
+  an outer recess (`Z 25.6 … 26.4`) and an inner recess (`Z 24.0 … 24.8`), both 0.8 mm
+  deep, leave solid material only at `Z 24.8 … 25.6`, framed by the 14 x 14 mm light
+  shield boss (`BIZ … BOZ-0.8`). The LED therefore glows through 0.8 mm of gray PLA —
+  no lens, no glue. Probed: membrane = 0.800 mm, inner bore clear (10.00 x 10.00) right
+  up to the membrane.
+* **Front window offset +2.875 mm.** `front()` cuts `OPEN_X x OPEN_Y` = **84.4 x 56.6**
+  with `translate([2.875, 0, 0])` — the view area is **off-centre by 2.875 mm in +X**
+  inside the centred 1.9 mm lens pocket (`94.99 x 61.3`). Measured on the real module
+  with skeleton gauge C: bezel left wall `8.175`, right wall `2.425`, top/bottom
+  `2.200`. Probed: opening `X -39.325 … +45.075`, `Y -28.3 … +28.3`.
+* **Front boss pilots are clamped to the boss** (`B1-FRONT_T = 3.5 mm`) so the bezel
+  face stays closed — see the deviation note in "Measured stack-up".
 
 ## Rendering the STLs
 
@@ -138,7 +169,7 @@ Run from this folder (Windows PowerShell 5.1):
 powershell -NoProfile -ExecutionPolicy Bypass -File .\render_stl.ps1
 ```
 
-The script wipes `stl\*.stl`, renders the 7 parts with `--export-format binstl`
+The script wipes `stl\*.stl`, renders the 5 parts with `--export-format binstl`
 (OpenSCAD 2021.01 defaults to ASCII STL) and aborts if any render fails.
 `render_stl.ps1` requires Windows PowerShell 5.1 (the -D quoting workaround is
 5.1-specific; PS 7.3+ needs a different passing mode).
@@ -147,13 +178,15 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 
 | Part | Volume (cm3) |
 |------|--------------|
-| `front_bezel` | 16.11 |
-| `back_tub` | 28.83 |
-| `led_window_module` | 0.98 |
+| `front_bezel` | 15.59 |
+| `back_tub` | 29.79 |
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
-| `skeleton_fit_gauges` | 11.55 |
+
+(`front_bezel` dropped from 16.11 and `back_tub` rose from 28.83 because `MODULE_T`
+is now the measured 7.3 — the four front bosses are 4.15 mm shorter — and `GAP` grew
+to 16.0, making the back tub 1 mm deeper.)
 
 If every file comes out at the same size (and the identical volume) the `-D part=`
 override did not take effect and the assembly preview was exported instead of the
@@ -174,8 +207,9 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
    is in the floor directly in front of the cone. Battery: tape + zip tie — lay the cell
    in the 30 x 20 mm bay at `+38, -14` (1 mm recess in the floor) and thread the zip tie
    through the **two Ø3.5 round holes** at `x = +30` and `x = +46` (no vertical slots).
-3. LED window module: power the board via USB, slide the module into its 12.2 mm
-   hole, position over the brightest spot, dab glue on the flange.
+3. Status LED: nothing to fit — it glows through the integrated 10 x 10 mm, 0.8 mm
+   thick window in the back tub. Power the board via USB and check the glow before
+   closing the case.
 4. Close: lay the back tub on (tongue-and-groove self-aligns; back bosses stop
    0.2 mm above the PCB back). Drive the 4x M3x20 from the BACK: counterbore ->
    back boss Ø3.4 clearance -> PCB hole Ø3.2 -> front boss Ø2.6 pilot.
@@ -185,6 +219,9 @@ retains the back cover and captures the PCB; there is no separate PCB screw set.
 
 The charge IC reaches **62 °C** and PLA softens at about **55 °C**:
 
-* Keep the bottom intake slots and the top exhaust slots unblocked.
+* Keep the 6 top long-wall slots and the 2 right short-wall slots unblocked. The
+  bottom long wall is now solid (its 5 slots were removed with the LED cutout), so
+  airflow is exhaust-only at the top plus the right side — check the temperature
+  rather than relying on a bottom intake.
 * Check the case temperature during the first charge cycle.
 * If the back runs hot, print the back tub in **PETG** instead of PLA.
