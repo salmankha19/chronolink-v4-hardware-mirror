@@ -42,13 +42,14 @@ module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
 module usb(){ translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
-module nut_boss(d){
+module nut_boss(cx, cy){
+ a = atan2(-cy, -cx);                 // inward diagonal toward case centre (cx,cy from corners())
  difference(){
   cz(BOSS_D, B1-FRONT_T, 0,0, FRONT_T);
-  translate([0,0,FRONT_T]) rotate([0,0,30]) cylinder(d=6.6, h=2.5, $fn=6); // pocket 2.6..5.1
-  cz(SCREW, B1+0.5-5.1, 0,0, 5.1);                                        // ceiling hole 5.1..7.3
-  bz(5.5, 6.9, 2.5, d*2.75, 0, FRONT_T);   // slide-in channel 6.9 x 2.5 (Z 2.6..5.1), mouth toward
- }                                          // the cavity centre -> the nut slides in from the interior
+  translate([0,0,FRONT_T]) rotate([0,0,a+60]) cylinder(d=6.6, h=2.5, $fn=6); // flat faces channel
+  translate([0,0,FRONT_T]) rotate([0,0,a]) translate([0,-3.45,0]) cube([6.5,6.9,2.5]);   // x' 0..6.5 = INWARD
+  cz(SCREW, B1+0.5-5.1, 0,0, 5.1);
+ }
 }
 module front(){
  difference(){
@@ -65,9 +66,11 @@ module front(){
                            // corners (plate 0..2.6); the ceiling hole of nut_boss() ends at 7.3 and the
                            // screw stops at the nut, an M3x25 bottoms on the plate top at Z 2.6 (banned)
    }
-   for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0]) nut_boss(x>0?-1:1);
-                           // nut-v7: inverted trap + slide-in channel; d points the channel mouth
-                           // toward the case centre (inboard), the outboard side stays solid
+   for(cy=[HY,-HY])for(cx=[HX,-HX])translate([cx,cy,0]) nut_boss(cx,cy);
+                           // nut-v8: the slide-in channel runs along the DIAGONAL toward the case
+                           // centre; cx,cy are the corner coords (nut_boss() needs them as
+                           // ARGUMENTS - OpenSCAD variables are definition-scoped, so a
+                           // zero-argument module could not see a caller's loop variables)
    difference(){rrect(IW+2*TONGUE_W,IH+2*TONGUE_W,4.2,PART_Z,PART_Z+TONGUE_H);
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }

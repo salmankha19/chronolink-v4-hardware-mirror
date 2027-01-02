@@ -3,17 +3,136 @@
 Parametric OpenSCAD enclosure for the **ES3C40P 4.0" landscape display** on the
 ChronoLink / WifiClock v4 mainboard (PCB 112.21 x 61.04 mm, 1.6 mm thick).
 Two-piece shell held together by 4 **M3x20** screws through the PCB into **inverted
-M3 hex nut traps** in the front bosses (nut slid in from the cavity interior, clamped
-against the boss ceiling), and a wedge desk stand. The status LED glows
+M3 hex nut traps** in the front bosses (nut slid in **diagonally** from the cavity centre,
+flat-first, clamped against the boss ceiling), and a wedge desk stand. The status LED glows
 through an **integrated 10 x 10 mm thin-wall window** in the back tub, fed by an internal
 **14 x 14 / 10 x 10 light-shield tube** (no separate LED part).
 
 > **M3x20 screws ONLY (DIN 912) with M3 DIN 934 full nuts.** The head seat is at `Z 23.0`;
 > an M3x25 would run its tip into the now **solid** bezel plate at `Z 2.6` and stop
 > **4.6 mm short** of seating (head 0.5 mm proud of the back face). See
-> [Screw engagement](#screw-engagement-m3-x-20-only-nut-v7).
+> [Screw engagement](#screw-engagement-m3-x-20-only-nut-v8).
 
-## nut-v7 changes (current, branch `fix/es3c40p-nut-v7`, base `case-final-v4`)
+## nut-v8 changes (current, on top of nut-v7 — branch `fix/es3c40p-nut-v7`, PR #18)
+
+**Front only.** One module (`nut_boss`) was rewritten; the back tub, the screw stack, the
+ceiling, the plate and every other part are untouched.
+
+| # | Change | Where |
+|---|--------|-------|
+| 1 | **Channel now runs along the INWARD DIAGONAL** (corner -> case centre), not straight in `-X` / `+X`: `a = atan2(-cy, -cx)`, the 6.9 x 2.5 slot is cut from the boss axis **6.5 mm inward along that diagonal** | `module nut_boss(cx, cy)` |
+| 2 | **Hex rotated so the nut slides in FLAT-FIRST**: `rotate([0,0,a+60]) cylinder(d=6.6, h=2.5, $fn=6)` — the flats are parallel to the insertion diagonal, so the 6.9 channel sees the nut's **5.5 mm across-flats** (0.70 mm/side), not its 6.35 across-corners | `module nut_boss(cx, cy)` |
+| 3 | **Call site passes the corner coordinates**: `for(cy=[HY,-HY])for(cx=[HX,-HX])translate([cx,cy,0]) nut_boss(cx,cy);` (replaces `nut_boss(d)`) — see the two notes below | `front()` union |
+
+`module nut_boss(cx, cy)` as it now stands:
+
+```openscad
+module nut_boss(cx, cy){
+ a = atan2(-cy, -cx);                 // inward diagonal toward case centre (cx,cy from corners())
+ difference(){
+  cz(BOSS_D, B1-FRONT_T, 0,0, FRONT_T);
+  translate([0,0,FRONT_T]) rotate([0,0,a+60]) cylinder(d=6.6, h=2.5, $fn=6); // flat faces channel
+  translate([0,0,FRONT_T]) rotate([0,0,a]) translate([0,-3.45,0]) cube([6.5,6.9,2.5]);   // x' 0..6.5 = INWARD
+  cz(SCREW, B1+0.5-5.1, 0,0, 5.1);
+ }
+}
+```
+
+**Two deviations from the requested verbatim text, both forced by the geometry — please
+read these:**
+
+1. **`nut_boss()` cannot be a zero-argument module.** OpenSCAD variables are *definition*
+   scoped: `corners() nut_boss();` gives the module a translated child but **no** `cx`/`cy`
+   in scope, so `atan2(-cy,-cx)` evaluates on `undef` (`WARNING: Ignoring unknown variable
+   'cy'`, `rotate(a=[0,0,undef])`). The body is the requested text verbatim; only the
+   parameter list gained `(cx, cy)` and the call site now binds them:
+   `for(cy=[HY,-HY])for(cx=[HX,-HX])translate([cx,cy,0]) nut_boss(cx,cy);` (the same four
+   corners `corners()` visits). This *is* the "per-corner angle" the request asked for.
+2. **The verbatim cube points the channel OUTWARD, not inward.** In the frame rotated by
+   `a = atan2(-cy,-cx)` the **local +X axis is the INWARD diagonal**, so
+   `translate([-6.5,-3.45,0]) cube([6.5,6.9,2.5])` cuts `x' -6.5 … 0` = **outboard** — the
+   mouth ends up on the case *corner* and the hex pocket stays sealed on the inboard side
+   (measured on a verbatim render: inboard `t = 4.0` **solid**, outboard `t = 1 … 4` void,
+   volume 15.6431 cm3 / 4052 triangles — nothing could be inserted). Fixed with
+   `translate([0,-3.45,0]) cube([6.5,6.9,2.5])` (local `x' 0 … +6.5` = **inward**), which is
+   what `CH_L = 6.5` ("6.5 mm inward along the diagonal") describes. `a` itself, the hex
+   line and the ceiling-hole line are unchanged — and note the hex is **identical either
+   way**, a hexagon repeats every 60 deg, so `a` vs `a+180` is the same pocket.
+
+**Why the diagonal.** The v7 channel was axis-aligned, so the nut had to be threaded in
+from the side of the boss with the pocket behind the plate edge; the v8 slot runs straight
+out of the corner boss **toward the cavity centre** — the direction your tweezers naturally
+come from — and the flat-first orientation means the nut is guided on its **flats**
+(6.9 - 5.5 = 0.70 mm/side) instead of being wedged corner-first through a 6.9 slot
+(6.35 across corners = 0.275/side, and the nut can rotate and jam).
+
+**Retention (unchanged mechanics, corrected wording): the PCB does NOT cap the nut.**
+The nut is held by:
+
+* the **plate below** it (`Z 0 … 2.6`, solid at all 4 corner axes),
+* the **boss ceiling above** it (`Z 5.1 … 6.8`, 1.7 mm, solid over pocket *and* channel,
+  only the Ø3.4 screw hole) — the nut's 0.10 mm lift,
+* the **screw through it** laterally: the M3x20 passes the ceiling's Ø3.4 and the nut; the
+  nut cannot leave the boss while a screw is in it (0.70 mm/side of channel play, the screw
+  pins it on the boss axis).
+
+Nothing closes the **mouth** itself: with the module out and no screw driven, a nut can
+still slide back out along the diagonal. **Slide the nuts in BEFORE seating the module (or
+drive each screw as soon as its nut is in place).**
+
+**Where the nut sits.** The channel (6.90) is wider than the pocket's across-flats
+(5.716), so the pocket's **mouth-side flats are opened** by the channel (measured: the
+channel's outboard end face is at `t = 0.001` from the boss axis); the nut is located by
+the **outboard half-hex** (vertex at `t = -3.30`, flats at `s = ±2.858`), the **channel
+side walls** and the **screw**. Fit: nut AF 5.5 in the 6.9 channel = **0.70 mm/side**
+(AC 6.35 = 0.275/side), pocket AF 5.716 = 0.108/side, pocket height 2.5 vs nut 2.4 =
+**0.10 mm lift**.
+
+**Does it clear the cavity?** Yes. The mouth centre is at **`(±46.312, ±23.572)`** — 6.5 mm
+from the boss axis `(±52.105, ±26.520)` along the 26.975 deg diagonal — well inside the
+cavity opening (`|X| < 47.495`, `|Y| < 30.65`): 81/81 void samples per corner along the
+diagonal at `Z 3.0 / 4.0 / 5.0` (`t = 1.0 … 6.3`, `s = ±3.2`). The **outboard** side stays
+solid: the outward-diagonal ray is solid every 0.1 mm at `Z 3.0 / 4.0` from the hex vertex
+(3.30) to the boss OD (4.50) and again from 4.65 to the outer surface, `+X` and `+Y` rays
+32/32 solid each, **outer skin 2.428 mm** (outer surface 6.928 mm from the boss axis).
+(The 0.03 mm crease between the Ø9 boss and the corner cavity arc at `t ~ 4.5` is void in
+nut-v7 too — it is the pre-existing boss/corner-arc junction, not a new leak.)
+
+**Printing: unchanged.** Front bezel **face down**, no supports. The ceiling at `Z 5.1`
+bridges **7.80 mm** along the diagonal (outboard hex vertex 3.30 -> pillar edge 4.50) and
+**6.90 mm** across the channel — slightly *longer* than nut-v7's 7.36 mm, because the slot
+now reaches the pillar edge instead of dying inside the boss.
+
+**Re-rendered: `stl/front_bezel.stl` only** — **15.6390 cm3**, 3924 triangles (nut-v7:
+15.6390 cm3, 3908 triangles: the volume is **unchanged to 5 decimals**, the 16 extra facets
+are the diagonal slot walls). `stl/back_tub.stl` (**36.7289 cm3**, 12104 triangles),
+`desk_stand`, `fit_test_coupon` and `hole_pattern_gauge` were **not** re-rendered and are
+**byte-identical** (sha256 prefixes `B725119EAF2CBFAE`, `39D74E8DF3E76E39`,
+`727F8F487591EFB8`, `82942BF97E6A0938` before and after, and all four are clean against
+`HEAD`; `front_bezel` went `0C0F77D09DA68EED` -> `B5BFAA3068E02FFF`). Note that OpenSCAD
+2021.01 does **not** reproduce STL bytes on a re-render of the same source (facet order):
+two renders of this exact model gave `CBEABB61430C834A` and `B5BFAA3068E02FFF` with the same
+**15.6390 cm3 / 3924 triangles** — so byte-identity is only claimed for the four parts that
+were **not** re-rendered. Gate: front **15.6390** is inside
+`15.50 … 15.70` (the patch is volume-neutral because the diagonal slot removes the same
+sliver the straight one did); back **36.7289** unchanged.
+
+Probed on the rendered STLs with the nut-v8 script — **49 PASS, 0 FAIL, 0 WARN**, per corner
+(all four): plate **solid `0 … 2.599`** at the corner axes and bezel face **120/120**
+(5 radii x 12 angles x `Z 0.05 / 1.3`), hex pocket **open at the cavity floor**, ceiling
+**`5.100 … 6.799`** over the pocket (8/8) *and* over the rotated channel (16/16 inside the
+pillar, `Z 6.0`), ceiling hole **Ø3.398** on the axis only, boss OD **9.0**, channel
+**6.90 x 2.50** (`Z 2.600 … 5.100`), hex **AF 5.716 / AC 6.600** with the 60 deg lattice
+verified on the outboard half (`3.30 / 2.858 / 3.30 / 2.858 / 3.30` => flat-first), mouth
+**`(±46.312, ±23.572)`**, outboard rays solid at `Z 3.0 / 4.0`, **screw stack unchanged**
+(seat `23.000`, depth `7.100`, Ø7.00 / Ø3.40 / ring 1.80 / wall 1.00, head top `26.00` =
+`4.10` below the back face, M3x20 tip `3.00` -> **2.0 mm** engagement, M3x25 banned, path
+open `30.1 -> 8.4 -> Ø4 -> Ø3.4 -> nut`, boss top `6.8` vs PCB front `7.1` = `0.3`).
+Regressions unchanged: window `-43.260 / +40.961`, USB seat `1.200`, glow membrane
+`28.700 … 29.300`, LED tube `9.899`, pocket rim `15.700`, lip band `15.700 … 19.700`,
+counterbore Ø7.00, grille `20/20`, vents `6 + 2`, back outer face `30.100`.
+
+## nut-v7 changes (previous iteration — superseded by nut-v8 where they disagree)
 
 | # | Change | Where |
 |---|--------|-------|
@@ -38,7 +157,7 @@ The nut rests on the plate inner face (`Z 2.6`) and can lift only **0.1 mm** bef
 on the ceiling; the ceiling is part of the front print, and the plate behind the nut is
 **solid** (no bezel-face hole any more — an M3x25 now bottoms on that plate at `Z 2.6`).
 
-**Assembly order — slide the nuts in from the CAVITY INTERIOR before seating the LCD module:**
+**Assembly order (nut-v7 wording — superseded: nut-v8 slides the nut in along the diagonal, and the PCB does NOT cap the nut; see the nut-v8 section above):**
 
 1. with the module out, the cavity is open: slide each nut into its **6.9 x 2.5 channel**
    (`Z 2.6 … 5.1`) from the **inboard** side — mouth at `(±47.605, ±26.520, 3.85)` — with the
@@ -184,16 +303,18 @@ byte-identical to `case-final-v2`.
   head), through the **PCB mounting holes**, and thread into **4x M3 DIN 934 hex nuts**
   trapped under the **ceiling of the front bosses**. The front bosses no longer self-tap —
   **`PILOT` is unused** (see
-  [Screw engagement](#screw-engagement-m3-x-20-only-nut-v7)).
+  [Screw engagement](#screw-engagement-m3-x-20-only-nut-v8)).
   **Do not substitute M3x25**: with the seat at `Z 23.0` its tip would reach `Z -2.0` and it
   bottoms out on the **solid bezel plate** at `Z 2.6`, leaving the head **4.6 mm above the
   counterbore floor** (0.5 mm proud of the back face).
 * **4x M3 hex nuts — DIN 934 full nuts only** (5.5 mm across flats, 2.4 mm thick; the pocket
   is 2.5 mm tall, so **no nyloc** and no thin/jam nut). They are **slid into the front bosses
-  from the case interior** through the **6.9 x 2.5 slide-in channel** and stop **under the
-  1.7 mm ceiling** — that ceiling is what the screw clamps against. **Slide them in before
-  seating the module**: once the module is seated its PCB covers the channel footprint, so
-  they cannot get out. Hold them with tweezers while driving the screw.
+  along the diagonal, from the cavity centre toward the corner**, **flat-first**, through the
+  **6.9 x 2.5 slide-in channel** (0.70 mm/side), and stop **under the 1.7 mm ceiling** — that
+  ceiling is what the screw clamps against. Retention is the **plate below + ceiling above +
+  screw laterally**; the module PCB does **not** cap the nut, so seat the nuts **before** the
+  module goes in (or drive each screw straight after its nut). Hold them with tweezers while
+  driving the screw.
 * **Screw heads: max 6 mm dia** (Ø7.0 counterbore). Head seat is at `Z 23.0`, so a 3.0 mm
   socket head finishes **4.1 mm below the back surface** — a normal pan/button/socket head
   sits flush inside the counterbore; a countersunk head would not seat on the flat floor.
@@ -276,54 +397,64 @@ removed from `stl/`. Both are still in git history if they are ever needed again
 | Black borders on the lens | **4.2** (left) / **6.5** (right) of the `94.57` module outline | `WIN_L`, `WIN_R` |
 | Status-LED centre | **15.9, 1.5** | `LED_POS` |
 
-### Screw engagement: M3 x 20 ONLY (nut-v7)
+### Screw engagement: M3 x 20 ONLY (nut-v8)
 
 The front bosses no longer self-tap: the pilot difference line is **gone** and `PILOT`
 is **unused** (the parameter is kept only so the old names stay documented).
-`module nut_boss(d)` is instanced once per corner
-(`for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0]) nut_boss(x>0?-1:1);` in the front union)
-and is an **inverted trap**: the nut pocket sits **under** a 1.7 mm ceiling and is filled
-through a slide-in channel from the cavity interior:
+`module nut_boss(cx, cy)` is instanced once per corner with the corner coordinates
+(`for(cy=[HY,-HY])for(cx=[HX,-HX])translate([cx,cy,0]) nut_boss(cx,cy);` in the front union)
+and is
+an **inverted trap**: the nut pocket sits **under** a 1.7 mm ceiling and is filled by a
+slide-in channel that runs along the **inward diagonal** (corner -> cavity centre), with the
+hex rotated so the nut enters **flat-first**:
 
 ```openscad
-module nut_boss(d){
+module nut_boss(cx, cy){
+ a = atan2(-cy, -cx);                 // inward diagonal toward case centre (cx,cy from corners())
  difference(){
   cz(BOSS_D, B1-FRONT_T, 0,0, FRONT_T);
-  translate([0,0,FRONT_T]) rotate([0,0,30]) cylinder(d=6.6, h=2.5, $fn=6); // pocket 2.6..5.1
-  cz(SCREW, B1+0.5-5.1, 0,0, 5.1);                                        // ceiling hole 5.1..7.3
-  bz(5.5, 6.9, 2.5, d*2.75, 0, FRONT_T);   // slide-in channel 6.9 x 2.5 (Z 2.6..5.1), mouth toward
- }                                          // the cavity centre -> the nut slides in from the interior
+  translate([0,0,FRONT_T]) rotate([0,0,a+60]) cylinder(d=6.6, h=2.5, $fn=6); // flat faces channel
+  translate([0,0,FRONT_T]) rotate([0,0,a]) translate([0,-3.45,0]) cube([6.5,6.9,2.5]);   // x' 0..6.5 = INWARD
+  cz(SCREW, B1+0.5-5.1, 0,0, 5.1);
+ }
 }
 ```
 
 * **Ø9 boss**, `Z 2.6 … 6.8` (`FRONT_T` → `B1`), fused to the bezel face,
-* **hex pocket** `Z 2.6 … 5.1` (height `2.5`), **5.716 mm across flats / 6.6 across corners**:
-  a **standard M3 hex nut (5.5 mm AF, 6.35 across corners, 2.4 mm thick, DIN 934)** drops in
-  with **0.108 / 0.125 mm** per side, sits on the plate inner face (`Z 2.6`) and can lift only
-  **0.1 mm** before it bears on the ceiling. **`NUT_H` is unused** (it only documents the
-  2.4 mm nut + 0.1 mm play).
-* **ceiling `Z 5.1 … 6.8` = 1.7 mm**, solid over the pocket **and** over the channel; its only
-  opening is the **Ø3.4** screw hole (`Z 5.1 … 7.3`). The ceiling is part of the front print,
-  so the screw's clamp closes on the **shell**, not on the PCB — that was the whole point of
-  inverting the trap.
-* **slide-in channel 6.9 x 2.5** (`Z 2.6 … 5.1`), cut **inboard**: the mouth faces the
-  **cavity centre** at `(±47.605, ±26.520, 3.85)`, the **outboard** side stays solid (no
-  breach: outer skin **2.20 mm** from the boss OD to the outer surface, solid every 0.1 mm
-  along both outboard rays at `Z 3.0` and `4.0`). A nut passes in **any** orientation
-  (6.35 across corners, 0.27 mm per side; 0.70 mm per side on the flats).
+* **hex pocket** `Z 2.6 … 5.1` (height `2.5`), **5.716 mm across flats / 6.6 across corners**,
+  rotated so the **flats are parallel to the insertion diagonal** (flat-first): a **standard
+  M3 hex nut (5.5 mm AF, 6.35 across corners, 2.4 mm thick, DIN 934)** sits on the plate
+  inner face (`Z 2.6`) with **0.108 / 0.125 mm** per side and can lift only **0.1 mm** before
+  it bears on the ceiling. **`NUT_H` is unused** (it only documents the 2.4 mm nut + 0.1 mm
+  play).
+* **ceiling `Z 5.1 … 6.8` = 1.7 mm**, solid over the pocket **and** over the rotated channel;
+  its only opening is the **Ø3.4** screw hole (`Z 5.1 … 7.3`). The ceiling is part of the
+  front print, so the screw's clamp closes on the **shell**, not on the PCB — that was the
+  whole point of inverting the trap.
+* **slide-in channel 6.9 x 2.5** (`Z 2.6 … 5.1`), cut **inboard along the diagonal**
+  (`a = atan2(-cy,-cx)`): the mouth faces the **cavity centre** at
+  `(±46.312, ±23.572, 3.85)`, 6.5 mm from the boss axis, and the **outboard** side stays
+  solid (no breach: outer skin **2.43 mm** from the boss OD to the outer surface, solid
+  every 0.1 mm along both outboard rays at `Z 3.0` and `4.0`). The nut enters **flat-first**
+  — **0.70 mm per side on the flats**, 0.275 mm per side across corners.
 * **bezel face solid**: the fit-v4 Ø3.4 plate punch is **deleted**, so the 2.6 mm plate is
   solid `Z 0 … 2.6` at all 4 corner axes — nothing to see or feel on the front face, and
   nothing the screw can poke through.
 * **Nothing reaches the outside:** every cut stays inside the Ø9 boss / the cavity, so the
   outer wall keeps the full 2.4 mm (`WALL`) thickness everywhere.
+* **Retention is plate + ceiling + screw — NOT the PCB.** The nut sits on the plate
+  (`Z 2.6`), is capped by the ceiling (`Z 5.1`), and is pinned laterally by the screw; the
+  module PCB (`Z 7.1 … 8.7`) never touches it. The channel mouth stays open, so the nuts
+  must go in **before** the module is seated (or each screw driven right after its nut).
 
 Probed on the rendered `front_bezel.stl` (**all four corners**): plate **solid `0 … 2.600`**
 on the screw axis (bezel face solid at 5 radii x 12 angles x `Z 0.05 / 1.3` = 120/120), hex
-pocket **open at the cavity floor** `2.600 … 5.100`, **AF 5.716** / **AC 6.600**, **ceiling
-`5.100 … 6.800` = 1.699 mm** solid off-axis (`Z 6.0` at `r = 2.5`, 8/8; channel roof 6/6),
-ceiling hole **Ø3.402** (the nut's 6.6 cannot pass it), boss OD `9.0`, channel **6.90 x 2.50**,
-mouth **36/36 void inboard** per corner, outboard rays **solid** at `Z 3.0 / 4.0`, front boss
-top `6.800`.
+pocket **open at the cavity floor** `2.600 … 5.100`, **AF 5.716** / **AC 6.600** across the
+channel axis (flat-first), **ceiling `5.100 … 6.800` = 1.699 mm** solid off-axis (`Z 6.0` at
+`r = 2.5`, 8/8; channel roof 16/16 inside the pillar), ceiling hole **Ø3.398** (the nut's
+6.6 cannot pass it), boss OD `9.0`, channel **6.90 x 2.50** along the inward diagonal, mouth
+**81/81 void** per corner at `(±46.312, ±23.572)`, outboard rays **solid** at
+`Z 3.0 / 4.0`, front boss top `6.800`.
 
 **Screw engagement — M3x20 ONLY:**
 
@@ -340,11 +471,14 @@ top `6.800`.
 | **`3.00`** | **M3x20 screw tip** (`23.0 - 20.0`) | **`2.0 mm` of steel thread in the nut** — the nut's whole 2.4 mm is engaged |
 | `2.60` | **plate top (solid)** | **an M3x25 wants `Z -2.0`, stops here**: head `4.6` above the seat, `0.5` proud of the back face — **M3x20 only** |
 
-Assembly: **slide the nut in through the channel from the cavity interior BEFORE seating the
-LCD module** (the module PCB then covers the whole channel footprint), hold it with tweezers
-while the screw catches it, and tighten by hand — the engagement is on the nut's own thread,
-so there is no self-tapping torque to fight. Do not overtighten: stop when the head seats on
-the counterbore floor at `Z 23.0`.
+Assembly: **slide the nut in along the DIAGONAL, from the cavity centre toward the corner,
+BEFORE seating the LCD module** — flat-first, so the nut's two parallel faces run on the
+6.9 mm channel walls (0.70 mm/side) and its outboard half seats in the hex pocket under the
+ceiling. Hold it with tweezers (or drive the screw immediately) — nothing caps the mouth: the
+**plate below + ceiling above + screw laterally** are what retain the nut, the module PCB
+does **not**. Tighten by hand: the engagement is on the nut's own thread, so there is no
+self-tapping torque to fight. Do not overtighten: stop when the head seats on the
+counterbore floor at `Z 23.0`.
 
 ## Case features (final production model)
 
@@ -470,11 +604,16 @@ the counterbore floor at `Z 23.0`.
   `84.4 x 56.6 @ +2.875` (bezel left wall `8.175`, right `2.425`, top/bottom `2.200`) —
   that offset is what fit-v3 used; fit-v4 replaced it with the border-based formula,
   because the lit area is not concentric with the view area.
-* **Inverted front nut traps (nut-v7).** Each front boss is a Ø9 pillar whose hex nut pocket
-  (`Z 2.6 … 5.1`) sits **under a 1.7 mm ceiling** and is fed by a **6.9 x 2.5 slide-in
-  channel** opening toward the cavity centre, so the screw clamps the shell itself instead
-  of the PCB. The bezel face is **fully solid** (no plate punch) and `PILOT` is unused.
-  See [Screw engagement: M3 x 20 ONLY](#screw-engagement-m3-x-20-only-nut-v7).
+* **Inverted front nut traps with a diagonal, flat-first slide-in (nut-v8).** Each front
+  boss is a Ø9 pillar whose hex nut pocket (`Z 2.6 … 5.1`) sits **under a 1.7 mm ceiling**
+  and is fed by a **6.9 x 2.5 slide-in channel** that runs **along the inward diagonal**
+  (corner -> case centre, `a = atan2(-cy,-cx)`), the hex being rotated so the nut enters
+  **flat-first** (its flats parallel to the channel, 0.70 mm/side). The screw clamps the
+  shell itself instead of the PCB. Retention = **plate below + ceiling above + screw
+  laterally** — the module PCB does **not** cap the nut, so the nuts go in along the
+  diagonal from the cavity centre **before** the module is seated. The bezel face is
+  **fully solid** (no plate punch) and `PILOT` is unused.
+  See [Screw engagement: M3 x 20 ONLY](#screw-engagement-m3-x-20-only-nut-v8).
 
 ## Rendering the STLs
 
@@ -498,6 +637,18 @@ Expected mesh volumes (sanity check after rendering, +/-2%):
 | `desk_stand` | 71.12 |
 | `fit_test_coupon` | 1.99 |
 | `hole_pattern_gauge` | 3.14 |
+
+nut-v8 measured: **`front_bezel` 15.6390 cm3** (3924 triangles) — the diagonal flat-first
+slot is **volume-neutral vs nut-v7** (`15.6390`, 3908 triangles; delta `< 1e-5` cm3, +16
+facets); **`back_tub` 36.7289 cm3** (12104 triangles) and `desk_stand`, `fit_test_coupon`,
+`hole_pattern_gauge` are **not** re-rendered and are **byte-identical** to nut-v7 (sha256
+prefixes `B725119EAF2CBFAE`, `39D74E8DF3E76E39`, `727F8F487591EFB8`, `82942BF97E6A0938`).
+Probed: channel `6.90 x 2.50` (`Z 2.600 … 5.100`) along the inward diagonal, mouth
+`(±46.312, ±23.572)` (81/81 void per corner, inside the cavity opening), hex `AF 5.716 /
+AC 6.600` **flat-first** (60 deg lattice `3.30 / 2.858 / 3.30 / 2.858 / 3.30`), ceiling
+`5.100 … 6.800` over pocket **and** rotated channel, plate solid `0 … 2.6`, bezel face
+120/120, outboard rays solid with **outer skin 2.43 mm**, ceiling bridge **7.80 mm**;
+screw stack and every regression unchanged.
 
 nut-v7 measured: **`front_bezel` 15.6390 cm3** (3908 triangles) and **`back_tub`
 36.7289 cm3** (12104 triangles); `desk_stand`, `fit_test_coupon` and `hole_pattern_gauge`
@@ -570,12 +721,16 @@ Hardware: **4x M3x20 DIN 912 screws — M3x20 ONLY — with heads <= 6 mm dia** 
 corner. Each screw retains the back cover and captures the PCB; there is no separate PCB
 screw set.
 
-1. **Nuts first — slide them in from the cavity interior:** with the module out, slide an
-   M3 nut into each front boss through the **6.9 x 2.5 channel** (`Z 2.6 … 5.1`, mouth
-   toward the cavity centre, hex flats parallel to the channel) so it drops into the hex
-   pocket (`AF 5.716`) **under the 1.7 mm ceiling**. The nut cannot climb out — the ceiling
-   is part of the print — and once the module is seated its PCB **covers the channel**, so
-   the nut cannot leave the case either. Hold it with tweezers when you drive the screw.
+1. **Nuts first — slide them in along the DIAGONAL, from the cavity centre toward the
+   corner:** with the module out, hold an M3 nut **flat-first** (two flats facing the channel
+   walls) and push it into each front boss through the **6.9 x 2.5 channel** (`Z 2.6 … 5.1`,
+   along the diagonal from the cavity centre — mouth at `(±46.3, ±23.6)`) until it sits in
+   the hex pocket (`AF 5.716`, outboard half, flats at `s = ±2.86`) **under the 1.7 mm
+   ceiling**: 0.70 mm/side on the flats, so it slides freely and cannot jam on a corner.
+   **The PCB does NOT cap the nut** — retention is the plate below, the ceiling above and
+   the screw through it — so nothing closes the mouth: seat all four nuts **before** the
+   module goes in, and hold each one with tweezers (or drive its screw straight away) while
+   the screw catches it.
 2. Seat the module: lay the ES3C40P into the front bezel so the touch lens sits
    in the 1.9 mm pocket; align the 4 PCB holes over the front bosses.
 3. Speaker: cone **down**. The **retainer lips at the open end catch the speaker's back
