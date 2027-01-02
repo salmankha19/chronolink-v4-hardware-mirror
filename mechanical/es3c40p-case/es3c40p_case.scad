@@ -24,11 +24,12 @@ BATT_EN=true; BATT_POS=[38,-14]; BATT=[30,20,2];   // battery bay: 1 mm recess +
 BTN_X=52; BTN_Y=[-10,10]; BTN_D=2.5;    // VERIFY
 BTN_EN=false;  // BOOT/RESET face rear; no front pinholes
 WIN=7; WIN_T=0.6; TUN=1.2; LED_HOLE=12.2; LED_PLATE=12.0; LED_FLANGE=16;
-BOSS_D=9; PILOT=2.6; SCREW=3.4; CBORE=7.0; CBORE_DP=6.0;   // 4x M3x20 ONLY, bosses Ø9,
-                                         // fit-v4: deep head seat ØCBORE x CBORE_DP, cut from BOZ downwards
-                                         // (Z 24.1..30.1, seat = BOZ-CBORE_DP): 6.0 = BOZ-24.1; PILOT unused (kept)
-NUT_H=2.5;                               // UNUSED since fit-v4 (the hex band is a literal h=2.6 from B1-2.5);
-                                         // kept so the M3 hex nut thickness (2.4, 0.1 clear) stays documented
+BOSS_D=9; PILOT=2.6; SCREW=3.4; CBORE=7.0; CBORE_DP=7.1;   // 4x M3x20 ONLY, bosses Ø9,
+                                         // nut-v7: head seat 23.0 -> M3x20 tip 3.0 into lowered nut
+                                         // (seat = BOZ-CBORE_DP = 30.1-7.1 = 23.0, cut Z 23.0..30.1); PILOT unused
+NUT_H=2.5;                               // UNUSED since fit-v4 (nut-v7: the hex pocket is a literal h=2.5
+                                         // from FRONT_T, Z 2.6..5.1, in nut_boss()); kept so the M3 hex nut
+                                         // thickness (2.4, 0.1 clear) stays documented
 USB_SEAT_D=1.2; USB_SEAT_W=13.0; USB_SEAT_H=6.0;   // USB overmold shoulder seat: 13(Y) x 6(Z) x 1.2 deep
 IW=PCB_W+2*CLR; IH=PCB_H+2*CLR; OW=IW+2*WALL; OH=IH+2*WALL;
 LFZ=FRONT_T-POCKET_D; PBZ=LFZ+MODULE_T; PFZ=PBZ-PCB_T;
@@ -41,11 +42,13 @@ module cz(d,h,x,y,z0){translate([x,y,z0])cylinder(d=d,h=h);}
 module bz(w,h,d,x,y,z0){translate([x-w/2,y-h/2,z0])cube([w,h,d]);}
 module usb(){ translate([-OW/2,0,USB_ZC]) rotate([0,90,0]) rrect(5,12,2.0,-4,4); }
 module corners(){for(x=[HX,-HX])for(y=[HY,-HY])translate([x,y,0])children();}
-module nut_boss(){
+module nut_boss(cx, cy){
+ a = atan2(-cy, -cx);                 // inward diagonal toward case centre (cx,cy from corners())
  difference(){
   cz(BOSS_D, B1-FRONT_T, 0,0, FRONT_T);
-  cz(SCREW, B1+0.5-1.4, 0,0, 1.4);                 // clearance Z 1.4..7.3, bezel skin 1.4
-  translate([0,0,B1-2.5]) rotate([0,0,30]) cylinder(d=6.6, h=2.6, $fn=6); // AF 5.72, open top
+  translate([0,0,FRONT_T]) rotate([0,0,a+60]) cylinder(d=6.6, h=2.5, $fn=6); // flat faces channel
+  translate([0,0,FRONT_T]) rotate([0,0,a]) translate([0,-3.45,0]) cube([6.5,6.9,2.5]);   // x' 0..6.5 = INWARD
+  cz(SCREW, B1+0.5-5.1, 0,0, 5.1);
  }
 }
 module front(){
@@ -59,12 +62,15 @@ module front(){
                            // fit-v4 window: 84.22 wide @ -1.15 -> X -43.26..+40.96, covers 4.03 (L)
                            // and 6.33 (R) of the 94.57 module outline = the measured black borders
     if(BTN_EN)for(y=BTN_Y)cz(BTN_D,FRONT_T+1,BTN_X,y,-0.5);
-    corners()cz(SCREW, PART_Z-1.4+1, 0,0, 1.4);
-                           // fit-v4: nut_boss() only cuts BOSS material, so the Ø3.4 screw clearance is
-                           // punched through the 2.6 mm bezel PLATE here -> skin 1.4 on the boss axis
-                           // (an M3x25 bottoms out on it at Z 1.4; M3x20 tip ends at Z 4.1)
+                           // nut-v7: the Ø3.4 plate punch is GONE -> the bezel face is solid across the
+                           // corners (plate 0..2.6); the ceiling hole of nut_boss() ends at 7.3 and the
+                           // screw stops at the nut, an M3x25 bottoms on the plate top at Z 2.6 (banned)
    }
-   corners() nut_boss();
+   for(cy=[HY,-HY])for(cx=[HX,-HX])translate([cx,cy,0]) nut_boss(cx,cy);
+                           // nut-v8: the slide-in channel runs along the DIAGONAL toward the case
+                           // centre; cx,cy are the corner coords (nut_boss() needs them as
+                           // ARGUMENTS - OpenSCAD variables are definition-scoped, so a
+                           // zero-argument module could not see a caller's loop variables)
    difference(){rrect(IW+2*TONGUE_W,IH+2*TONGUE_W,4.2,PART_Z,PART_Z+TONGUE_H);
                 rrect(IW,IH,3.6,PART_Z-0.1,PART_Z+TONGUE_H+0.1);}
   }
